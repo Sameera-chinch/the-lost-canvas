@@ -1,3 +1,4 @@
+import { Butterfly, LockedBook } from './lock'
 import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import World, { control, keys, moveCamera } from './world'
@@ -44,8 +45,7 @@ const choices = {
   coat: ['#b8612c', '#f6cb81', '#462920', '#fff2dc'],
   collar: ['#202233', '#2b899f', '#df293c', '#ffa500'],
 }
-const save = GIFT ? 'gift-v1' : 'glade-v1'
-const read = () => JSON.parse(localStorage.getItem(save) || '{}')
+
 const icons = {
   sound: 'M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19',
   mute: 'M3 9H7L12 5V19L7 15H3Z M16 9L22 15M22 9L16 15',
@@ -147,7 +147,21 @@ const blank = (index) => ({
   wait: false,
   found: false,
 })
-function App() {
+function Editions() {
+  const [gift, change] = useState(null)
+  function switchBook(next) {
+    if (ctx) music(false)
+    control.reset()
+    change(next)
+  }
+  return (
+    <App key={gift ? 'gift' : 'main'} gift={gift} switchBook={switchBook} />
+  )
+}
+function App({ gift, switchBook }) {
+  const recipient = gift?.name || GIFT
+  const save = recipient ? 'gift-v1' : 'glade-v1'
+  const read = () => JSON.parse(localStorage.getItem(save) || '{}')
   const [style, wear] = useState(() => read().style || defaults),
     [game, set] = useState(blank(0)),
     [playing, play] = useState(false),
@@ -263,7 +277,7 @@ function App() {
     exit: 'Enter the light',
     intro: 'Skip scene',
   }
-  const memory = MEMORIES[chapter]
+  const memory = (gift?.memories || MEMORIES)[chapter]
   const camera = {
     onPointerDown: (e) => {
       drag.current = [e.clientX, e.clientY]
@@ -299,7 +313,7 @@ function App() {
   return (
     <main>
       {!playing && (
-        <div className="cover">
+        <div className={gift ? 'cover enchanted' : 'cover'}>
           <div className="painting" />
           <div className="shade" />
           {Array.from({ length: 58 }, (_, i) => (
@@ -313,14 +327,29 @@ function App() {
               }}
             />
           ))}
+          {gift && (
+            <button className="relock" onClick={() => switchBook(null)}>
+              Lock sketchbook
+            </button>
+          )}
           <section className="title">
-            <Crest />
+            {location.protocol.startsWith('http') && !recipient ? (
+              <Butterfly chime={tone} reveal={() => open('locked')}>
+                <Crest />
+              </Butterfly>
+            ) : (
+              <Crest />
+            )}
             <h1>
               The Lost
               <br />
               <span>Canvas</span>
             </h1>
-            <div className="subtitle">Beyond the Sketchbook</div>
+            <div className="subtitle">
+              {gift
+                ? 'A birthday adventure for ' + recipient
+                : 'Beyond the Sketchbook'}
+            </div>
             <button
               className="gold begin"
               onClick={() => start(Math.min(6, unlocked))}
@@ -414,12 +443,12 @@ function App() {
             <div className="ending">
               <Crest />
               <h2>
-                {GIFT
-                  ? 'Happy Birthday, ' + GIFT + '!'
+                {recipient
+                  ? 'Happy Birthday, ' + recipient + '!'
                   : 'The canvas lives again'}
               </h2>
               <p>
-                {GIFT
+                {recipient
                   ? 'May your next adventure be as bright as the light you bring.'
                   : 'Together, Mira and Pip painted a way home.'}
               </p>
@@ -456,6 +485,7 @@ function App() {
               <Icon id="close" />
             </button>
             <small>The Lost Canvas</small>
+            {panel === 'locked' && <LockedBook unlock={switchBook} />}
             {panel === 'wardrobe' && (
               <>
                 <h2>Wardrobe</h2>
@@ -666,4 +696,4 @@ function Pad() {
     </>
   )
 }
-createRoot(document.getElementById('root')).render(<App />)
+createRoot(document.getElementById('root')).render(<Editions />)

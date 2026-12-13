@@ -51,3 +51,9 @@ This is a short stylized adventure. Six themed variations share a forest trail a
 
 Collision covers trunks, shelves, terrain limits and steps. Small decorations are passable. The companion uses steering and catch-up repositioning when separated, with no navigation mesh. Climbing assists the marked steps. Camera obstruction handling is approximate. Music uses synthesized notes. The scene renders at browser resolution with pixel ratio capped at 1.6. Hardware acceleration is recommended. No film-quality assets, pre-rendered 4K sequences or guaranteed frame rate are provided. Desktop Chrome was tested with automated input. Physical mobile devices and sustained 1080p or 4K performance have not been benchmarked.
 
+
+## Online sketchbook
+
+Tap the golden butterfly above the title five times. The online page sends a password to /api/sketchbook using POST. Only the server reads SKETCHBOOK_LOCK, a JSON production secret containing the recipient name in name and a SHA-256 hex digest in digest. Use a long randomly generated password. Never commit the password or expose this setting as a VITE variable. The online version currently has no personal memory assets. Keep future photos in access-controlled storage and serve them only after authentication.
+
+Lock sketchbook or refresh to return to the public edition. Each edition saves its own progress. The offline files keep their separate entry points. Run npm run build and node lock-test.mjs to test the online interface against a local simulated request with dummy details. Use a Vercel deployment to run the server function.
