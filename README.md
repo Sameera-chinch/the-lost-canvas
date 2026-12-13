@@ -2,7 +2,7 @@
 
 Open **dist/Play.html** for the portfolio game or **private-build/Play.html** for the birthday edition in a current desktop browser with WebGL 2 enabled. Each file contains its own assets. Use Play.html when opening from disk. The accompanying index.html files expect HTTP.
 
-The title screen uses the supplied painting. Select Wardrobe to change Mira and Pip's colors. Drag to rotate the preview. Begin adventure starts the opening shot. The book glows gold, a smaller floating crystal hides off the path, and a circular portal appears after each challenge. The arrow points to the current objective. The number shows distance in game meters.
+The title screen uses the supplied painting. Select Wardrobe to change Mira and Pip's colors. Drag to rotate the preview. Begin investigation opens The Stolen Colours. Inspect the palette as Mira, interview Fern, then switch to Pip. Follow all three turquoise tracks, pass through the sliding wall and retrieve the brass seal. Switch back to Mira to decode the mixture and connect the evidence. The arrow points to the current objective. The number shows distance in game meters.
 
 ## Play
 
@@ -13,15 +13,32 @@ The title screen uses the supplied painting. Select Wardrobe to change Mira and 
 | Jump, front flip | Space, F |
 | Climb the ledges | Walk forward while holding R |
 | Toggle crouch, dance | C, B |
-| Open a book, collect a crystal, enter a portal, skip the opening | E or the gold prompt |
+| Investigate, question, retrieve or advance the scene | E or the gold prompt |
+| Open the Detective Journal | J or the DP counter |
 | Switch between Mira and Pip | Q |
 | Tell the companion to wait or follow | V, G |
 | Pause or dismiss a panel | Escape |
 | Show touch controls | Open the question mark and select Show touch controls |
 
-On touch screens, drag the left pad to move and the scene to look. Hold Run or Climb with a second finger. For the first puzzle, hold and follow each illuminated waypoint in sequence. After slipping off the path you can resume at the gold dot.
+On touch screens, drag the left pad to move and the scene to look. Hold Run or Climb with a second finger. Follow the compass, tap the gold action prompt and use Switch when the objective calls for your partner. Clues can be found in different orders. Gold rings off the main path are optional.
 
-The six pages cover drawing, ordering books from clues, playing a three-lane melody, matching evidence, a limited-move puppy rescue and mirrored movement. Completing each challenge adds an orbiting charm. Entering the portal unlocks the next page. Chapters can be replayed from the title. Progress saves unlocked chapters, sound preference and wardrobe in browser storage. A page refresh restarts the current chapter. Storage availability and persistence for local files depend on browser settings and file location.
+## The Erasure
+
+The Detective Journal stores observations, witnesses, recovered items, puzzle completion and deductions in browser storage under lost-canvas.detective.v1. Two evidence pins and a supported theory close each case. After closing a case, walk to the ring to follow the next lead. A reload restarts the scene at its entrance with recorded discoveries intact. Returning to a solved district lets you look for missed secrets. Previous adventure progress is kept separate from the detective story.
+
+| Case | Minimum DP |
+| --- | --- |
+| The Stolen Colours | 0 |
+| The Library Without Words | 100 |
+| The Silent City | 250 |
+| The Case That Never Happened | 450 |
+| The Missing Companions | 700 |
+| The Detective's Paradox | 1000 |
+| The Truth Behind The Erasure | All six previous cases solved |
+
+Each threshold also requires solving the preceding cases. Earn 15 DP for each of three clues. Puzzle rewards start at 25 and rise by 10 per case. Deduction rewards start at 30 and rise by 40. Each secret adds 20. The full investigation yields 1750 DP plus up to 140 bonus DP. Reopening evidence cannot increase the score.
+
+Run npm run build, then node detective-test.mjs for the seven-case playthrough and node field-test.mjs for the phone-size journal and secret checks. The main campaign uses Detective.jsx, InvestigationScene.jsx, cases.js, district.js, restoration.js and Deduction.jsx. The environments reuse the forest, character rigs and movement conventions. Each district loads as its own 3D scene with timed, skippable narrative transitions. The dialogue is written and the soundtrack synthesized.
 
 ## Private edition
 
@@ -47,7 +64,7 @@ React Three Fiber drives the Three.js scene. actors.js defines hierarchical join
 
 ## Scope and limits
 
-This is a short stylized adventure. Six themed variations share a forest trail and climbing route. The story is told through text, short in-engine camera moves and the finale. The puzzle panels use SVG and HTML, including the detective and rescue games. The characters use articulated shapes, procedural motion and color customization. There is one dress style, ribbon and collar. The cover illustration remains fixed when changing colors.
+The main investigation spans seven stylized districts built on the same woodland terrain. The story is told through text, short in-engine camera moves and the finale. The puzzle panels use SVG and HTML, including the detective and rescue games. The characters use articulated shapes, procedural motion and color customization. There is one dress style, ribbon and collar. The cover illustration remains fixed when changing colors.
 
 Collision covers trunks, shelves, terrain limits and steps. Small decorations are passable. The companion uses steering and catch-up repositioning when separated, with no navigation mesh. Climbing assists the marked steps. Camera obstruction handling is approximate. Music uses synthesized notes. The scene renders at browser resolution with pixel ratio capped at 1.6. Hardware acceleration is recommended. No film-quality assets, pre-rendered 4K sequences or guaranteed frame rate are provided. Desktop Chrome was tested with automated input. Physical mobile devices and sustained 1080p or 4K performance have not been benchmarked.
 

@@ -1,0 +1,393 @@
+.detective {
+  background: #111819;
+}
+.detective .field-scene {
+  animation: open-lens 1s ease-out;
+}
+.detective canvas {
+  filter: grayscale(var(--fade)) contrast(1.03);
+  transition: filter 2.2s;
+}
+.detective.restored canvas {
+  filter: grayscale(0) saturate(1.28);
+}
+@keyframes open-lens {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+.detective .quest {
+  max-width: min(40vw, 400px);
+  pointer-events: none;
+  padding: 13px 18px;
+  border-radius: 4px 14px 14px 4px;
+  border-left: 3px solid #f7c56b;
+  line-height: 1.35;
+}
+.detective .quest small {
+  letter-spacing: 0.13em;
+}
+.detective nav {
+  gap: 7px;
+}
+.detective .journal-key {
+  color: #ffdf91;
+  white-space: nowrap;
+  border-radius: 50px;
+  background: #071918de;
+  border: 1px solid #ebc47590;
+  padding: 8px 15px;
+}
+.detective .lead-toast {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  padding: 10px 20px;
+  background: #102422ed;
+  color: #ffe5a4;
+  border-radius: 25px;
+  pointer-events: none;
+  animation: ink-rise 0.55s both;
+}
+@keyframes ink-rise {
+  from {
+    translate: 0 9px;
+    opacity: 0;
+  }
+}
+.detective .cutscene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+  align-items: center;
+  background: linear-gradient(
+    #050e13f2,
+    #080c1333 30%,
+    transparent 48%,
+    #080e1455 68%,
+    #050d12f7
+  );
+  border-block: clamp(10px, 3vh, 40px) solid #050d12;
+  text-shadow: 0 2px 8px #060f14;
+  padding: 5vh 6% 1vh;
+  animation: appear 0.8s both;
+}
+.cutscene header,
+.cutscene footer {
+  animation: ink-rise 1.25s both;
+}
+.cutscene h2 {
+  font-size: clamp(27px, 4.4vw, 68px);
+  text-wrap: balance;
+  margin: 12px 0;
+  color: #fff0cb;
+}
+.cutscene p {
+  font-size: clamp(16px, 1.5vw, 24px);
+  color: white;
+  max-width: 690px;
+  text-wrap: balance;
+  line-height: 1.4;
+  margin: auto;
+}
+.cutscene footer button {
+  margin-top: 10px;
+  color: #ffe299;
+}
+.detective .case-paper {
+  width: min(92vw, 570px);
+  padding: 40px 33px 28px;
+  touch-action: pan-y;
+}
+.detective .case-paper.board {
+  width: min(93vw, 800px);
+  padding: 30px 32px;
+}
+.detective article h2,
+.chapters:has(.case-list) h2 {
+  font-size: clamp(24px, 3vw, 40px);
+  margin: 12px auto;
+}
+.detective article h3 {
+  font-weight: 400;
+  color: #ffe29c;
+  line-height: 1.4;
+  margin: 18px auto 7px;
+}
+.detective .case-paper p {
+  margin: 10px auto;
+  line-height: 1.42;
+}
+.detective .case-paper .gold {
+  margin: 12px auto 6px;
+  white-space: normal;
+}
+.detective blockquote {
+  border-left: 2px solid #c5ab6b;
+  text-align: left;
+  padding: 10px 16px;
+  background: #08171969;
+  font-style: italic;
+  line-height: 1.6;
+  margin: 16px 0;
+}
+.case-list .row {
+  gap: 10px;
+  align-items: center;
+  padding: 14px 6px;
+  text-align: left;
+}
+.case-list .row span {
+  font: 16px Georgia;
+  color: inherit;
+}
+.case-list .row small {
+  white-space: nowrap;
+  letter-spacing: 0.1em;
+}
+.chapters:has(.case-list) {
+  width: min(94vw, 580px);
+}
+.detective .dossier,
+.detective .statusline {
+  font: 13px/1.5 system-ui;
+  color: #c3dcda;
+  margin: 12px auto;
+}
+.detective .dossier {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-block: 1px solid #d6b47f55;
+  padding: 9px 0;
+}
+.detective .tabs,
+.detective .tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 12px auto;
+}
+.detective .tabs button,
+.detective .tiles button {
+  background: #081718aa;
+  border: 1px solid #b6985f7a;
+  border-radius: 9px;
+  min-width: 45px;
+}
+.detective .tabs button[aria-pressed='true'],
+.detective .tiles .ringing {
+  background: #ffdc8a;
+  color: #1d2929;
+  opacity: 1;
+  box-shadow: 0 0 24px #ffc4617a;
+}
+.detective .pins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 13px;
+  background: #11161285;
+  border-radius: 10px;
+}
+.detective .pins button {
+  position: relative;
+  background: linear-gradient(148deg, #fff0cd, #ddbf8f);
+  color: #412e21 !important;
+  text-align: left;
+  font: 15px/1.32 Georgia;
+  display: block;
+  padding: 13px 15px;
+  border-radius: 3px;
+  box-shadow: 0 4px 6px #0004;
+}
+.detective .pins button:disabled:has(strong:not(:only-child)),
+.detective .pins button:disabled {
+  opacity: 0.88;
+}
+.detective .pins button strong {
+  display: block;
+  margin-bottom: 4px;
+  padding-right: 8px;
+}
+.detective .pins button:before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #694023;
+  box-shadow: 0 2px 4px #0004;
+}
+.detective .pins button.pinned {
+  outline: 3px solid #ff9067;
+}
+.detective .pins button.pinned:before {
+  background: #df3b23;
+  box-shadow: 0 0 6px #f23500;
+}
+.detective .board .row {
+  padding: 11px 6px;
+  text-align: left;
+}
+.detective .picked,
+.detective .cipher,
+.detective .dial {
+  color: #f7d991;
+  font-size: 21px;
+  margin: 17px auto;
+}
+.detective .cipher {
+  font: clamp(12px, 3.2vw, 21px) monospace;
+}
+.detective .dial {
+  font-size: 48px;
+}
+.detective .refuge {
+  display: grid;
+  width: min(32vh, 265px);
+  grid-template-columns: repeat(5, 1fr);
+  margin: auto;
+  gap: 2px;
+}
+.detective .refuge div {
+  display: grid;
+  place-items: center;
+  color: #ffce77;
+  font-size: 20px;
+  aspect-ratio: 1;
+  background: #1f463f;
+}
+.detective .refuge div.stone {
+  background: #060e12;
+}
+.detective [role='status'] {
+  color: #ffd39d;
+}
+@media (max-width: 900px) {
+  .detective .compass {
+    top: 24%;
+    padding: 6px 12px;
+  }
+  .detective .lead-toast {
+    top: 33%;
+    width: 75%;
+  }
+  .detective .tips {
+    display: none;
+  }
+  .detective .quest {
+    font-size: 14px;
+    max-width: 50vw;
+  }
+  .detective nav {
+    gap: 3px;
+  }
+  .detective .journal-key {
+    font-size: 14px;
+    padding: 5px 9px;
+    gap: 4px;
+  }
+}
+@media (max-width: 600px) {
+  .detective .quest {
+    top: 12%;
+    max-width: 70%;
+    padding: 9px;
+  }
+  .detective .compass {
+    left: auto;
+    right: 3%;
+    top: 13%;
+    transform: none !important;
+  }
+  .detective .case-paper,
+  .detective .case-paper.board {
+    padding: 36px 14px 18px;
+  }
+  .detective .pins {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    padding: 7px;
+  }
+  .detective .tabs {
+    gap: 3px;
+  }
+  .detective .tabs button {
+    padding: 6px;
+    min-width: 31px;
+    font-size: 13px;
+  }
+  .detective .prompt {
+    bottom: 34%;
+  }
+  .detective .cutscene {
+    padding-top: 9vh;
+  }
+}
+@media (max-height: 510px) {
+  .detective .quest {
+    padding: 6px 10px;
+    max-width: 42vw;
+  }
+  .detective .compass {
+    top: 6%;
+  }
+  .detective .lead-toast {
+    top: 34%;
+  }
+  .detective .cutscene {
+    padding: 2vh 5%;
+  }
+  .cutscene p {
+    font-size: 14px;
+  }
+  .detective .prompt {
+    padding: 12px 17px;
+  }
+}
+
+.detective .pins {
+  position: relative;
+}
+.detective .thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #45090944);
+}
+.detective .pins button:hover {
+  transform: none;
+}
+.detective .case-paper button:focus-visible {
+  outline: 3px solid #efb660;
+}
+@media (max-width: 600px) {
+  .detective .pins {
+    gap: 12px;
+  }
+  .detective .board .row {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detective * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.detective .cutscene {
+  pointer-events: auto;
+  z-index: 2;
+}

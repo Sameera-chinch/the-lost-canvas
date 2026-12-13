@@ -1,4 +1,6 @@
 import { Butterfly, LockedBook } from './lock'
+import Detective, { CaseMenu } from './Detective'
+import {loadCases} from './cases'
 import {
   BirthdayIntro,
   Finale,
@@ -171,6 +173,14 @@ function Editions() {
 }
 function App({ gift, switchBook }) {
   const recipient = gift?.name || GIFT
+  const [investigation, investigate] = useState(null)
+  const campaign = recipient ? null : loadCases()
+  function beginCase(index){
+    control.reset()
+    open('')
+    investigate(index)
+    if(!read().muted){music(true);sound(true)}
+  }
   const save = recipient ? 'gift-v1' : 'glade-v1'
   const read = () => JSON.parse(localStorage.getItem(save) || '{}')
   const [style, wear] = useState(() => read().style || gift?.style || defaults),
@@ -284,6 +294,7 @@ function App({ gift, switchBook }) {
     if (audio) music(true)
   }
   useEffect(() => {
+    if (investigation !== null) return
     keys.clear()
     control.joy = [0, 0]
     control.act = ''
@@ -322,7 +333,7 @@ function App({ gift, switchBook }) {
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', blur)
     }
-  }, [playing, panel, chapter])
+  }, [playing, panel, chapter, investigation])
   const prompts = {
     secret: 'Collect memory',
     puzzle: 'Open sketchbook',
@@ -362,6 +373,13 @@ function App({ gift, switchBook }) {
     >
       <Icon id={audio ? 'sound' : 'mute'} />
     </button>
+  )
+  if (!recipient && investigation !== null) return (
+    <Detective start={investigation} style={style} Pad={Pad} Icon={Icon}
+      camera={camera} inputs={actions} tone={tone} music={music} hush={()=>{clearInterval(timer);ctx??=new AudioContext();ctx.resume()}}
+      initialSound={audio} onSound={on=>{sound(on);persist({muted:!on})}}
+      touch={touch} pad={pad}
+      home={()=>{investigate(null);if(audio)music(true)}}/>
   )
   return (
     <main>
@@ -410,15 +428,15 @@ function App({ gift, switchBook }) {
             </div>
             <button
               className="gold begin"
-              onClick={() => start(Math.min(6, unlocked))}
+              onClick={() => campaign ? beginCase(campaign.index) : start(Math.min(6, unlocked))}
             >
               <Icon id="play" />
-              {unlocked ? 'Continue journey' : 'Begin adventure'}
+              {campaign ? (campaign.records.some(r=>Object.keys(r).length) ? 'Continue investigation' : 'Begin investigation') : unlocked ? 'Continue journey' : 'Begin adventure'}
             </button>
             <div className="links">
               <button onClick={() => open('chapters')}>
                 <Icon id="book" />
-                Chapters
+                {campaign ? 'Detective Journal' : 'Chapters'}
               </button>
               <b />
               <button
@@ -616,7 +634,8 @@ function App({ gift, switchBook }) {
                 </button>
               </>
             )}
-            {panel === 'chapters' && (
+            {panel === 'chapters' && campaign && <CaseMenu choose={beginCase}/>}
+            {panel === 'chapters' && !campaign && (
               <>
                 <h2>Chapters</h2>
                 {chapters.slice(0, 6).map((c, i) => (
