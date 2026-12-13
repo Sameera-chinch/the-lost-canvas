@@ -58,3 +58,13 @@ Tap the golden butterfly above the title five times. The online page asks a frie
 
 Lock sketchbook or refresh to return to the public edition. Each edition saves its own progress. The offline files keep their separate entry points. Run npm run build and node lock-test.mjs to test the online interface against a local simulated request with dummy details. Use a Vercel deployment to run the server function.
 
+
+## Secret Birthday Chapter (local preview)
+
+On Windows, double-click Play-Secret-Chapter.cmd and keep its terminal window open while you play. It runs the Vite development server on the loopback interface. Close the terminal after playing. The equivalent command is npm run play. Use the address starting with http://127.0.0.1 that Vite prints. The private name and answer come from the ignored private/name.txt and private/Sketchbook-password.txt files. The password check requires these files and runs on the local server.
+
+Tap the golden butterfly five times. Open the three clue icons in order if needed. After answering, choose Follow the butterflies or press E. Walk to each gold marker and press E or tap the prompt. Continue past the blank frames and envelopes, play a melody, then steer Pip through the three paw prints in order. The arrow points to the next print even if you pass it. At the cake, watch the numbered flashes and repeat them. Replay the sequence as often as you like. After the reveal, turn the last page to see the closing quote. Return to title to replay the secret journey, visit the six original chapters, change outfits or lock the sketchbook.
+
+The offline private-build/Play.html also has a Secret Birthday Chapter shortcut. This skips authentication, so keep the file private. The offline public build has no secret access. The photo frames and envelopes are blank and the personal letter is omitted. The music box plays three synthesized tunes. Edit birthday.jsx for text, melody and letter changes. The floating frames in birthday-world.js have plain inserts. Real private photos and audio require protected storage and a stronger authentication method before online use.
+
+Run node birthday-test.mjs after npm run build to exercise the entire secret journey in local Chrome with the ignored private settings. Run node lock-test.mjs for dummy authentication and layout tests. The original campaign still uses npm run private followed by npm test.

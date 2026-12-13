@@ -2,6 +2,50 @@ import { recipient } from './recipient.js'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
+import { createHash } from 'node:crypto'
+import handler from './api/sketchbook.js'
+
+function localBook(server) {
+  const filename = 'private/Sketchbook-password.txt'
+  if (!recipient || !fs.existsSync(filename)) return
+  const digest = createHash('sha256')
+    .update(fs.readFileSync(filename, 'utf8').trim())
+    .digest('hex')
+  process.env.SKETCHBOOK_LOCK = JSON.stringify({ digest, name: recipient })
+  server.middlewares.use('/api/sketchbook', async (req, res) => {
+    if (
+      !/^127\.0\.0\.1(:\d+)?$/.test(req.headers.host) ||
+      (req.headers.origin &&
+        req.headers.origin !== 'http://' + req.headers.host)
+    ) {
+      res.writeHead(403).end()
+      return
+    }
+    let body = ''
+    for await (const chunk of req) {
+      body += chunk
+      if (body.length > 1024) {
+        res.writeHead(413).end()
+        return
+      }
+    }
+    try {
+      req.body = JSON.parse(body || '{}')
+    } catch {
+      res.writeHead(400).end()
+      return
+    }
+    res.status = (code) => {
+      res.statusCode = code
+      return res
+    }
+    res.json = (value) => {
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify(value))
+    }
+    handler(req, res)
+  })
+}
 export default defineConfig(({ mode }) => {
   const birthday = mode === 'birthday'
   const memories =
@@ -19,7 +63,15 @@ export default defineConfig(({ mode }) => {
         )
       : []
   return {
-    plugins: [react()],
+    plugins: [
+      react(),
+      {
+        name: 'local-sketchbook',
+        apply: 'serve',
+        configureServer: localBook,
+        configurePreviewServer: localBook,
+      },
+    ],
     base: './',
     server: {
       host: '127.0.0.1',
@@ -40,4 +92,3 @@ export default defineConfig(({ mode }) => {
     },
   }
 })
-

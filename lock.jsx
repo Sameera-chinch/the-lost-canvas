@@ -26,6 +26,19 @@ export function Butterfly({ children, reveal, chime }) {
 }
 
 export function LockedBook({ unlock }) {
+  const [clue, reveal] = useState(0)
+  const [shown, show] = useState(0)
+  const misses = useRef(0)
+  const hints = [
+    'A butterfly landed on each letter. Seven butterflies in all.',
+    'Pip left an S at the start and an A at the end.',
+    'A pressed flower covered two letters. S A M _ _ R A. The missing vowels are twins.',
+  ]
+  const replies = [
+    'Pip tried that one too. The book sneezed!',
+    'The butterflies voted. They’d like another guess.',
+    'Almost a spell! Check the capital letter at the start.',
+  ]
   const [busy, setBusy] = useState(false)
   const [error, message] = useState('')
   const controller = useRef(null)
@@ -51,7 +64,7 @@ export function LockedBook({ unlock }) {
       if (response.status === 401) {
         field.current.value = ''
         field.current.focus()
-        message('That’s not the name I’m looking for. Try again.')
+        message(replies[misses.current++ % replies.length] + ' Try again.')
         return
       }
       if (!response.ok) throw Error()
@@ -100,6 +113,28 @@ export function LockedBook({ unlock }) {
         required
       />
       <div role="alert">{error}</div>
+      <div className="clues" aria-label="Sketchbook clues">
+        {['🦋', '🐾', '📖'].map((icon, i) => (
+          <button
+            key={icon}
+            type="button"
+            aria-label={
+              ['Butterfly clue', 'Paw print clue', 'Sketchbook clue'][i]
+            }
+            disabled={i > clue}
+            aria-pressed={i === shown - 1}
+            onClick={() => {
+              reveal(Math.max(clue, i + 1))
+              show(i + 1)
+            }}
+          >
+            {icon}
+          </button>
+        ))}
+      </div>
+      <p className="whisper" aria-live="polite">
+        {clue ? hints[shown - 1] : 'Need a clue? Follow the butterfly.'}
+      </p>
       <button className="gold" disabled={busy}>
         {busy ? 'Opening…' : 'Unlock sketchbook'}
       </button>

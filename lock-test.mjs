@@ -20,7 +20,10 @@ try {
     [390, 844],
     [844, 390],
   ]) {
-    const page = await browser.newPage({ viewport: { width, height } })
+    const page = await browser.newPage({
+      viewport: { width, height },
+      hasTouch: width < 1000,
+    })
     page.setDefaultTimeout(6000)
     await page.route('**/api/sketchbook', async (route) => {
       const req = route.request()
@@ -47,19 +50,29 @@ try {
       )
     })
     await page.goto(server.resolvedUrls.local[0])
+    const hint = page.locator('.gateway-hint')
+    assert.equal(
+      await hint.innerText(),
+      (width < 1000 ? 'Tap' : 'Click') +
+        ' the glowing butterfly 5 times to open the birthday gateway.',
+    )
+    const box = await hint.boundingBox()
+    assert.ok(box.y > 0 && box.y + box.height <= height)
     for (let i = 0; i < 4; i++) await page.locator('.butterfly').click()
     assert.equal(await page.locator('form').count(), 0)
     await page.locator('.butterfly').click()
     const field = page.getByLabel("Who's your bestfriend?", { exact: true })
+    for (const clue of ['Butterfly', 'Paw print', 'Sketchbook'])
+      await page.getByLabel(clue + ' clue', { exact: true }).click()
     await field.fill('incorrect')
     await field.press('Enter')
     await page.getByText(/Try again/).waitFor()
     await field.fill(password)
     await field.press('Enter')
-    await page.getByText(/A birthday adventure for Test reader/).waitFor()
-    if (width === 1280) {
-      await page.click('.begin')
-      await page.waitForSelector('.intro')
+    await page.getByText(/Password cracked/).waitFor()
+    await page.getByText('Follow the butterflies').click()
+    await page.waitForSelector('.quest')
+    {
       await page.keyboard.press('Escape')
       await page.getByText('Return to title').click()
     }

@@ -1,4 +1,5 @@
 import { decorate } from './decor'
+import { birthdayWorld, waypoint } from './birthday-world'
 import React, { useMemo, useEffect } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as T from 'three'
@@ -30,7 +31,9 @@ export function moveCamera(x, y) {
 }
 function make(index, style, preview) {
   const root = new T.Group(),
-    env = preview ? null : forest(root, index)
+    env = preview
+      ? null
+      : forest(root, index === 7 ? 5 : index === 8 ? 6 : index)
   const players = [false, true].map((dog, i) => {
     const obj = actor(root, dog, style)
     obj.position.set(i ? 1.06 : -0.33, 0, 0)
@@ -133,26 +136,28 @@ function make(index, style, preview) {
       0.056,
     )
   const steps = []
-  for (let i = 0; i < 3; i++) {
-    const z = -18 - i * 1.45,
-      h = (i + 1) * 0.56
-    box(root, '#796044', trail(z), h / 2, z, 4, h, 1.45)
-    box(root, '#8d963f', trail(z), h, z, 4.08, 0.06, 1.5)
-    steps.push({ x: trail(z), z, h, w: 2, d: 0.725 })
+  if (index < 7) {
+    for (let i = 0; i < 3; i++) {
+      const z = -18 - i * 1.45,
+        h = (i + 1) * 0.56
+      box(root, '#796044', trail(z), h / 2, z, 4, h, 1.45)
+      box(root, '#8d963f', trail(z), h, z, 4.08, 0.06, 1.5)
+      steps.push({ x: trail(z), z, h, w: 2, d: 0.725 })
+    }
+    box(root, '#846548', trail(-24), 0.84, -23.9, 6, 1.68, 4.55)
+    steps.push({ x: trail(-24), z: -23.9, h: 1.68, w: 3, d: 2.28 })
+    portal.position.y = 1.68
   }
-  box(root, '#846548', trail(-24), 0.84, -23.9, 6, 1.68, 4.55)
-  steps.push({ x: trail(-24), z: -23.9, h: 1.68, w: 3, d: 2.28 })
-  portal.position.y = 1.68
   const secret = group(root, -3.85, 0.93, -5)
   part(secret, shine, 0, 0, 0, 1, 1, 1, new T.OctahedronGeometry(0.23))
   glow(secret, 0, 0, 0, 1.53)
   const bursts = []
-  if (index === 6) {
+  if (index === 6 || index === 8) {
     const fill = new T.PointLight('#ffe1bc', 14, 8)
     fill.position.set(0.5, 2.6, -3.5)
     root.add(fill)
   }
-  if (index === 6)
+  if (index === 6 || index === 8)
     for (let j = 0; j < 6; j++) {
       const g = new T.BufferGeometry(),
         a = []
@@ -180,7 +185,8 @@ function make(index, style, preview) {
     }
   return {
     root,
-    decor: decorate(root, index),
+    decor:
+      index >= 7 ? birthdayWorld(root, index === 8) : decorate(root, index),
     env,
     players,
     goal,
@@ -228,13 +234,16 @@ function Scene({ game, preview, style, notify }) {
       return
     }
     if (game.paused && world.ready) return
-    const end = index === 6,
+    const end = index === 6 || index === 8,
       active = players[game.who],
       other = players[1 - game.who],
       input = control.act
     control.act = ''
-    const intro = t < 3.35 && !end
-    if (intro && input === 'use') world.t = 3.36
+    const intro = index === 7 ? game.cinematic : t < 3.35 && !end
+    if (intro && input === 'use') {
+      if (index === 7) notify('enter')
+      else world.t = 3.36
+    }
     if (!intro && !end) {
       control.yaw += (+keys.has('arrowleft') - +keys.has('arrowright')) * dt * 2
       control.pitch = clamp(
@@ -350,16 +359,16 @@ function Scene({ game, preview, style, notify }) {
       )
     })
     const p = active.p
-    goal.visible = !game.solved && !end
+    goal.visible = !game.solved && !end && index !== 7
     book.position.y = 1.12 + 0.14 * Math.sin(t * 2)
     book.rotation.set(0.42, Math.sin(t) * 0.44, 0)
     portal.visible = game.solved && !end
     world.ring.rotation.z = t
     world.door.material.opacity = 0.68 + 0.23 * Math.sin(t * 3)
-    secret.visible = !game.found && !end
+    secret.visible = !game.found && !end && index !== 7
     secret.rotation.y = t * 2
     secret.position.y = 1 + 0.18 * Math.sin(t * 2)
-    const near =
+    let near =
       secret.visible && p.distanceTo(secret.position) < 2
         ? 'secret'
         : goal.visible && p.distanceTo(goal.position) < 2
@@ -367,8 +376,19 @@ function Scene({ game, preview, style, notify }) {
           : portal.visible && p.distanceTo(portal.position) < 1.85
             ? 'exit'
             : ''
+    let dest = game.solved ? portal.position : goal.position
+    if (index === 7) {
+      const [x, z] = waypoint(game.stage, game.paws)
+      dest = new V(x, 0, z)
+      const distance = Math.hypot(x - p.x, z - p.z)
+      if (game.stage === 3 && game.paws < 3) {
+        if (distance < 1.48 && world.paw !== game.paws) {
+          world.paw = game.paws
+          notify('paw')
+        }
+      } else if (distance < 2.12) near = 'station'
+    }
     if (near && input === 'use' && !intro) notify(near)
-    const dest = game.solved ? portal.position : goal.position
     const bearing = Math.atan2(dest.x - p.x, p.z - dest.z) + yaw
     const hud = intro
       ? 'intro'
@@ -407,6 +427,11 @@ function Scene({ game, preview, style, notify }) {
       const u = T.MathUtils.smoothstep(t, 0, 3.35)
       pos.set(-1.8 + 1.47 * u, 1.15 + u, 3.95 + 0.4 * u)
       look.set(0.22 - 0.55 * u, 1.08 + 0.18 * u, 0)
+      if (index === 7) {
+        const arc = T.MathUtils.smoothstep(t, 0, 5.4)
+        pos.set(-3.8 + arc * 4, 1.03 + arc * 0.54, 3.4 + arc * 1.1)
+        look.set(0.12, 1.25, 0)
+      }
     }
     if (end) {
       pos.set(
@@ -415,8 +440,15 @@ function Scene({ game, preview, style, notify }) {
         -0.72,
       )
       look.set(0, 1.73, -6)
+      if (index === 8) {
+        const opening = 1 - T.MathUtils.smoothstep(t, 0, 4)
+        pos.z += Math.max(0, 5.9 / camera.aspect - 5.28) + opening * 2
+        pos.y += opening * 1.85
+        pos.x *= Math.min(camera.aspect, 1)
+      }
       world.bursts.forEach((b, i) => {
         const u = (t * 0.39 + i / 6) % 1
+        b.visible = index !== 8 || t > 2.25
         b.position.set(
           ((i % 3) - 1) * 5.5,
           4.9 + i * 0.38 - u * u * 2,
@@ -430,7 +462,8 @@ function Scene({ game, preview, style, notify }) {
     camera.lookAt(look)
     world.ready = true
     env.update(t, camera)
-    world.decor(t, p, game.solved)
+    if (index >= 7) world.decor(t, game, camera)
+    else world.decor(t, p, game.solved)
   })
   return (
     <>
@@ -439,8 +472,10 @@ function Scene({ game, preview, style, notify }) {
         <fogExp2
           attach="fog"
           args={[
-            index === 6 || index === 3 ? '#42264e' : world.env.tint,
-            index === 6 ? 0.041 : 0.033,
+            index === 6 || index === 8 || index === 3
+              ? '#42264e'
+              : world.env.tint,
+            index === 6 || index === 8 ? 0.041 : 0.033,
           ]}
         />
       )}

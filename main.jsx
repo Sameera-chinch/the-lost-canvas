@@ -1,4 +1,12 @@
 import { Butterfly, LockedBook } from './lock'
+import {
+  BirthdayIntro,
+  Finale,
+  Stop,
+  stops,
+  missions,
+  interactions,
+} from './birthday'
 import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import World, { control, keys, moveCamera } from './world'
@@ -142,6 +150,9 @@ const actions = {
 }
 const blank = (index) => ({
   index,
+  stage: 0,
+  paws: 0,
+  cinematic: index === 7,
   who: 0,
   solved: false,
   wait: false,
@@ -162,9 +173,9 @@ function App({ gift, switchBook }) {
   const recipient = gift?.name || GIFT
   const save = recipient ? 'gift-v1' : 'glade-v1'
   const read = () => JSON.parse(localStorage.getItem(save) || '{}')
-  const [style, wear] = useState(() => read().style || defaults),
-    [game, set] = useState(blank(0)),
-    [playing, play] = useState(false),
+  const [style, wear] = useState(() => read().style || gift?.style || defaults),
+    [game, set] = useState(blank(gift ? 7 : 0)),
+    [playing, play] = useState(!!gift),
     [panel, open] = useState(''),
     [hud, show] = useState('intro'),
     [audio, sound] = useState(false),
@@ -172,7 +183,8 @@ function App({ gift, switchBook }) {
     [epoch, reset] = useState(0)
   const unlocked = read().unlocked || 0,
     chapter = game.index,
-    end = chapter === 6,
+    birthday = chapter === 7,
+    end = chapter === 6 || chapter === 8,
     drag = useRef(null)
   function persist(obj) {
     localStorage.setItem(save, JSON.stringify({ ...read(), ...obj }))
@@ -186,10 +198,50 @@ function App({ gift, switchBook }) {
     reset((e) => e + 1)
     if (!audio && !playing && !read().muted) {
       sound(true)
-      music(true, index === 6)
-    } else if (audio) music(true, index === 6)
+      music(true, index === 6 || index === 8)
+    } else if (audio) music(true, index === 6 || index === 8)
+  }
+  function enter() {
+    control.reset()
+    set((g) => ({ ...g, cinematic: false }))
+    if (!audio && !read().muted) {
+      sound(true)
+      music(true)
+    }
+  }
+  function playTune(notes) {
+    clearInterval(timer)
+    ctx ??= new AudioContext()
+    ctx.resume()
+    let i = 0
+    timer = setInterval(() => {
+      tone(notes[i], 1.2, 0.1)
+      if (i % 2 === 0) tone(notes[i] / 2, 1.5, 0.046)
+      if (++i === notes.length) clearInterval(timer)
+    }, 325)
+  }
+  function finishStop() {
+    show('')
+    tone(784)
+    if (game.stage === 4) {
+      start(8)
+      return
+    }
+    set((g) => ({
+      ...g,
+      stage: g.stage + 1,
+      who: g.stage === 2 ? 1 : g.who,
+      wait: false,
+    }))
+    open('')
   }
   function notify(event, val) {
+    if (event === 'enter') enter()
+    if (event === 'station') open('station')
+    if (event === 'paw') {
+      tone([523, 659, 784][game.paws])
+      set((g) => ({ ...g, paws: Math.min(3, g.paws + 1) }))
+    }
     if (event === 'hud') show(val)
     if (event === 'switch') set((g) => ({ ...g, who: 1 - g.who, wait: false }))
     if (event === 'stay' || event === 'follow')
@@ -276,6 +328,7 @@ function App({ gift, switchBook }) {
     puzzle: 'Open sketchbook',
     exit: 'Enter the light',
     intro: 'Skip scene',
+    station: interactions[game.stage],
   }
   const memory = (gift?.memories || MEMORIES)[chapter]
   const camera = {
@@ -332,6 +385,11 @@ function App({ gift, switchBook }) {
               Lock sketchbook
             </button>
           )}
+          {recipient && (
+            <button className="secret-replay" onClick={() => start(7)}>
+              ✦ Secret Birthday Chapter
+            </button>
+          )}
           <section className="title">
             {location.protocol.startsWith('http') && !recipient ? (
               <Butterfly chime={tone} reveal={() => open('locked')}>
@@ -373,6 +431,12 @@ function App({ gift, switchBook }) {
                 Wardrobe
               </button>
             </div>
+            {location.protocol.startsWith('http') && !recipient && (
+              <p className="gateway-hint">
+                {matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'} the glowing butterfly{' '}
+                <strong>5 times</strong> to open the birthday gateway.
+              </p>
+            )}
           </section>
         </div>
       )}
@@ -386,9 +450,13 @@ function App({ gift, switchBook }) {
               notify={notify}
             />
           </div>
+          {birthday && game.cinematic && !panel && (
+            <BirthdayIntro enter={enter} />
+          )}
           {!panel &&
+            !game.cinematic &&
             !end &&
-            (hud === 'intro' ? (
+            (hud === 'intro' && !birthday ? (
               <div className="intro">
                 <small>Chapter 0{chapter + 1}</small>
                 <h2>{chapters[chapter]}</h2>
@@ -397,15 +465,25 @@ function App({ gift, switchBook }) {
             ) : (
               <>
                 <div className="quest">
-                  <small>{chapters[chapter]}</small>
+                  <small>
+                    {birthday ? stops[game.stage] : chapters[chapter]}
+                  </small>
                   <div>
-                    {game.solved
-                      ? 'Climb the steps to the portal'
-                      : 'Find the glowing sketchbook'}
+                    {birthday
+                      ? game.stage === 3 && game.paws === 3
+                        ? 'Unwrap Pip’s treasure'
+                        : missions[game.stage]
+                      : game.solved
+                        ? 'Climb the steps to the portal'
+                        : 'Find the glowing sketchbook'}
                   </div>
                   <span>
                     {game.who ? 'Pip' : 'Mira'} ·{' '}
                     {game.wait ? 'Companion waiting' : 'Together'}
+                    {birthday &&
+                      (game.stage === 3
+                        ? ' · ' + game.paws + '/3 prints'
+                        : ' · ' + (game.stage + 1) + '/5')}
                   </span>
                 </div>
                 {hud.includes('|') && (
@@ -431,15 +509,22 @@ function App({ gift, switchBook }) {
                 )}
               </>
             ))}
-          {!panel && !end && prompts[hud] && (
-            <button
-              className="gold prompt"
-              onClick={() => (control.act = 'use')}
-            >
-              E　{prompts[hud]}
-            </button>
+          {!panel &&
+            !end &&
+            !game.cinematic &&
+            prompts[hud] &&
+            !(birthday && hud === 'intro') && (
+              <button
+                className="gold prompt"
+                onClick={() => (control.act = 'use')}
+              >
+                E　{prompts[hud]}
+              </button>
+            )}
+          {chapter === 8 && (
+            <Finale name={recipient} home={home} paused={!!panel} />
           )}
-          {end && !panel && (
+          {chapter === 6 && !panel && (
             <div className="ending">
               <Crest />
               <h2>
@@ -485,7 +570,19 @@ function App({ gift, switchBook }) {
               <Icon id="close" />
             </button>
             <small>The Lost Canvas</small>
-            {panel === 'locked' && <LockedBook unlock={switchBook} />}
+            {panel === 'station' && (
+              <Stop
+                stage={game.stage}
+                memories={gift?.memories || MEMORIES}
+                finish={finishStop}
+                tone={tone}
+                playTune={playTune}
+                stopTune={() => music(audio)}
+              />
+            )}
+            {panel === 'locked' && (
+              <LockedBook unlock={(data) => switchBook({ ...data, style })} />
+            )}
             {panel === 'wardrobe' && (
               <>
                 <h2>Wardrobe</h2>
@@ -567,7 +664,10 @@ function App({ gift, switchBook }) {
                 <button className="gold" onClick={close}>
                   Resume
                 </button>
-                <button className="row" onClick={() => start(chapter)}>
+                <button
+                  className="row"
+                  onClick={() => start(chapter === 8 ? 7 : chapter)}
+                >
                   Restart chapter
                 </button>
                 <button className="row" onClick={home}>

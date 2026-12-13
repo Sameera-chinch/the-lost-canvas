@@ -814,3 +814,21 @@ img {
     animation: none;
   }
 }
+.gateway-hint {
+  max-width: min(92%, 32ch);
+  margin: clamp(6px, 2vh, 22px) auto 0;
+  color: #ffe8bd;
+  font: italic clamp(14px, 1.1vw, 18px)/1.45 Georgia, serif;
+  text-wrap: balance;
+  text-shadow: 0 1px 5px #000;
+}
+.gateway-hint strong {
+  white-space: nowrap;
+  color: #ffda83;
+}
+@media (max-height: 530px) {
+  .gateway-hint {
+    font-size: 13px;
+    margin-top: 0;
+  }
+}
