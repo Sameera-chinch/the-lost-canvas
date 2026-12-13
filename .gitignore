@@ -1,0 +1,8 @@
+node_modules/
+dist/
+private-build/
+private/
+*.log
+test-*.jpg
+.vercel/
+.env*
