@@ -51,7 +51,7 @@ export function LockedBook({ unlock }) {
       if (response.status === 401) {
         field.current.value = ''
         field.current.focus()
-        message('That password didn’t fit. Try again.')
+        message('That’s not the name I’m looking for. Try again.')
         return
       }
       if (!response.ok) throw Error()
@@ -84,12 +84,16 @@ export function LockedBook({ unlock }) {
         <path d="M60 54V62" stroke="#573111" strokeWidth="3" />
       </svg>
       <h2>The hidden sketchbook</h2>
-      <p>Five little sparks revealed a secret page.</p>
+      <p>
+        <label htmlFor="friend-answer">Who's your bestfriend?</label>
+      </p>
       <input
         ref={field}
-        type="password"
-        aria-label="Sketchbook password"
-        placeholder="Enter the password"
+        id="friend-answer"
+        type="text"
+        placeholder="Enter their name"
+        spellCheck={false}
+        autoCorrect="off"
         autoFocus
         autoComplete="off"
         maxLength={128}
