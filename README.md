@@ -8,6 +8,10 @@ Use Node 24. Run `npm ci`, `npm run dev`, then open the Vite root. Run `npm run 
 - Two distinct wins recover a page. Open Worlds after completing the fifth page to unlock the letters. The five-tap butterfly is a shortcut. The web game stores progress under `lost-canvas-arcade-v1` and retains a backup when upgrading. Returning to the title clears the authenticated response.
 - Vercel serves `dist/index.html` and `POST /api/sketchbook`. Update the absolute card URL in index.html if the hostname changes. The new cover, map and ending use the WebP illustrations in `public/`. `Painting.tsx` defines the garment shapes, `score.ts` plays the original music and `Folio.tsx` renders the final book. The original detective campaign is at `/legacy.html` and under Help → Detective Journal. Its standalone copy is `dist/Play.html`. The new experience needs HTTP and the server function.
 
+## Vercel deployment
+
+Before pushing to `main`, check the commit author with `git log -1 --format="%an <%ae>"`. Use a verified email or the GitHub noreply address from the account connected to the Vercel project. After pushing, check the Vercel status on the commit before sharing the link.
+
 ## Private gift settings
 
 Set **SKETCHBOOK_LOCK** as a private server environment variable in Vercel or in the local server process before starting Vite. Never prefix it with VITE_. Use a JSON object with these fields, replacing the placeholders in your private settings. The digest is the lowercase SHA-256 hex digest of the trimmed, case-sensitive UTF-8 password. The API returns 503 if unconfigured.
