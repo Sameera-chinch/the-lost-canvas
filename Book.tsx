@@ -191,7 +191,9 @@ function Hero({ open, save, patch, note, calm, intro, resume }: any) {
           onClick={resume}
         >
           <Icon name="book" />
-          {save.won.length ? 'Continue the story' : 'Open the sketchbook'}
+          {save.won.length || save.readLetters || save.solved >= 0
+            ? 'Continue the story'
+            : 'Open the sketchbook'}
           <Icon name="arrow" />
         </button>
         <div className="links">
@@ -291,6 +293,7 @@ function App() {
     [near, approach] = useState(-1),
     [game, choose] = useState(0),
     [gain, earn] = useState(0)
+  const [site, locate] = useState(-1)
   const [walking, explore] = useState(false)
   const [gift, unlock] = useState<any>(),
     [flat, flatten] = useState(false),
@@ -341,7 +344,12 @@ function App() {
     }
   }, [])
   useEffect(() => {
-    if (!save.sound || hidden || panel === 'Letters' || panel === 'Wish') return
+    if (
+      !save.sound ||
+      hidden ||
+      ['Letters', 'Envelope', 'Puzzle', 'Stop', 'Wish'].includes(panel)
+    )
+      return
     return score(
       panel === 'Closing' ? 5 : Math.max(0, world),
       panel === 'Candles' ? save.music * 0.16 : save.music,
@@ -382,6 +390,8 @@ function App() {
     open('Game')
   }
   function close() {
+    if (['Puzzle', 'Stop', 'Envelope', 'Letters'].includes(panel))
+      return open('Roam')
     if (w) explore(true)
     open('')
     clear()
@@ -401,12 +411,17 @@ function App() {
     return () => window.removeEventListener('keydown', press)
   }, [panel, world, near, intro])
   function resume() {
-    const next = worlds.findIndex((_, i) => count(save.won, i) < 2)
-    if (!save.won.length) open('Worlds')
-    else if (next < 0) open(gift ? 'Trail' : 'Lock')
-    else start(Math.min(next, save.open))
+    open('Roam')
+  }
+  function visit(i: number) {
+    locate(i)
+    if (i >= 10) open('Stop')
+    else if (i === save.solved && i === save.readLetters)
+      open(gift ? 'Envelope' : 'Lock')
+    else open('Puzzle')
   }
   function start(i: number) {
+    if (panel === 'Roam') patch({ open: Math.max(save.open, i) })
     explore(false)
     enter(i)
     clear()
@@ -461,7 +476,7 @@ function App() {
     clear()
   }
   const pages = Array.from({ length: 8 }, (_, i) => (
-    <b key={i} className={i < restored + save.trail ? 'filled' : ''} />
+    <b key={i} className={i < save.readLetters ? 'filled' : ''} />
   ))
   return (
     <main
@@ -535,12 +550,15 @@ function App() {
               <small>Mira & Pip</small>
               <h2>Controls</h2>
               <p>
-                Win two different games on each page. Walk to a lantern or
-                choose a game from the menu.
+                Follow each clue to a landmark. Tap the landscape or use arrow
+                keys to walk. Atlas shows the whole route. Investigate to earn
+                each letter.
               </p>
               <p>
-                Drag to look. Use the thumb pad or WASD to walk. Shift runs, X
-                brakes, Space jumps, F flips, R leaps, C crouches and B dances.
+                In the five game areas, win two different games to restore each
+                page. Drag to look. Use the thumb pad or WASD to walk. Shift
+                runs, X brakes, Space jumps, F flips, R leaps, C crouches and B
+                dances.
               </p>
               <p>
                 Q switches companions. V waits, G follows. E plays, J opens
@@ -704,13 +722,14 @@ function App() {
                     className="gold"
                     onClick={() => open(gift ? 'Trail' : 'Lock')}
                   >
-                    The last page
+                    The letter trail
                   </button>
                 )}
                 <div className="row">
                   <button onClick={() => open('Letters')}>
-                    Letters · {restored + save.trail}/8
+                    Letters · {save.readLetters}/8
                   </button>
+                  <button onClick={resume}>Open world</button>
                   <button onClick={home}>Title</button>
                 </div>
               </div>
@@ -768,7 +787,7 @@ function App() {
               <p className="chapter-line">{w.line}</p>
               <p>
                 {wins >= 2
-                  ? 'Your sealed letter is tucked into the book.'
+                  ? 'Colour restored. Follow the clue in the open world.'
                   : 'Win two different games to restore this page.'}
               </p>
               <div className="list">
@@ -783,6 +802,7 @@ function App() {
               <button className="gold" onClick={close}>
                 Explore
               </button>
+              <button onClick={resume}>Open world</button>
               <button onClick={() => open('Worlds')}>Worlds</button>
             </>
           )}
@@ -822,7 +842,7 @@ function App() {
                     {wins === 5
                       ? 'A gold star for your collection!'
                       : wins >= 2
-                        ? 'Page restored. A letter from a friend awaits.'
+                        ? 'Page restored. Keep following the clues.'
                         : 'One more drawing to find.'}
                   </p>
                   <button
@@ -831,17 +851,26 @@ function App() {
                   >
                     {wins >= 2 ? 'Worlds' : 'Next drawing'}
                   </button>
+                  <button onClick={resume}>Open world</button>
                 </>
               )}
               {panel === 'Lock' && (
                 <LockedBook
                   unlock={(data: any) => {
                     unlock(data)
-                    open('Trail')
+                    open(
+                      save.solved === save.readLetters && save.readLetters < 8
+                        ? 'Envelope'
+                        : 'Trail',
+                    )
                   }}
                 />
               )}
               {[
+                'Roam',
+                'Stop',
+                'Puzzle',
+                'Envelope',
                 'Trail',
                 'Letters',
                 'Book',
@@ -857,7 +886,9 @@ function App() {
                     open,
                     home,
                     patch,
-                    restored,
+                    site,
+                    visit,
+                    start,
                     note,
                     calm,
                   }}

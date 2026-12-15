@@ -4,7 +4,7 @@ export const copy = {
   subtitle: 'Beyond the Sketchbook',
   opening:
     'The colours slipped out of your sketchbook. Mira and Pip went looking for them.',
-  invitation: 'Mira and Pip need your help to bring the colour back.',
+  invitation: 'Eight letters lie hidden. Follow the clues with Mira and Pip.',
   ending:
     'Some people become memories. Some become stories. And some become a part of your canvas forever.',
   home: 'Together, Mira and Pip painted a way home',
@@ -139,6 +139,19 @@ export function load() {
     colour: Number(old.colour ?? old.coins) || 0,
     style: { ...initial, ...old.style },
     open: Math.min(4, Math.max(0, Number(old.open ?? old.unlocked ?? 0) || 0)),
+    readLetters: Number.isInteger(old.readLetters)
+      ? Math.max(0, Math.min(8, old.readLetters))
+      : 0,
+    solved:
+      Number.isInteger(old.solved) && old.solved === old.readLetters
+        ? old.solved
+        : -1,
+    campX: Number.isFinite(old.campX)
+      ? Math.max(20, Math.min(3020, old.campX))
+      : 480,
+    campY: Number.isFinite(old.campY)
+      ? Math.max(20, Math.min(2060, old.campY))
+      : 1770,
     trail: Math.max(0, Math.min(3, Math.trunc(Number(old.trail) || 0))),
     music: old.music ?? 0.35,
     effects: old.effects ?? 0.6,

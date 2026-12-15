@@ -17,19 +17,25 @@ try {
     })
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
-    page.setDefaultTimeout(8000)
+    page.setDefaultTimeout(12000)
     const click = (name) =>
       page.getByRole('button', { name, exact: true }).first().click()
     await page.route('**/api/sketchbook', (route) =>
       route.fulfill({
         json: {
           name: 'Reader',
-          letters: [{ from: 'Friend', text: 'Test message' }],
+          letters: Array.from({ length: 8 }, (_, i) => ({
+            from: 'Friend ' + i,
+            text: 'Test message ' + i,
+            question: 'Question ' + i,
+            answer: 'yes',
+          })),
         },
       }),
     )
     await page.goto(server.resolvedUrls.local[0])
     await click('Open the sketchbook')
+    await page.locator('.roam header button').nth(1).click()
     for (let i = 0; i < 5; i++) {
       await page.locator('.map button').nth(i).click()
       if (i === 0) await click('Got it')
@@ -42,14 +48,99 @@ try {
       await solvePage(page, i * 5 + 3)
       await click('Worlds')
     }
-    await click('The last page')
+    await click('The letter trail')
     await page.locator('input[type=password]').fill('fixture')
     await click('Unlock sketchbook')
+    await click('Read letters · 0/8')
+    assert.equal(await page.locator('.shelf button:disabled').count(), 8)
+    await page
+      .locator('dialog')
+      .getByText('Open world', { exact: true })
+      .click()
+    const places = [
+      'Butterfly Mill',
+      'Library of Whispers',
+      'Singing Grove',
+      'Moonwatch Tower',
+      'Star Kennels',
+      'Twin Bells',
+      'Music Corner',
+      'Message Tree',
+    ]
+    for (const [i, name] of places.entries()) {
+      if (i === 0) {
+        await page.keyboard.down('ArrowUp')
+        await page.getByRole('button', { name: 'Investigate' }).waitFor()
+        await page.keyboard.up('ArrowUp')
+      } else {
+        await click('Atlas')
+        await click(name)
+      }
+      await click('Investigate')
+      if (i === 0) {
+        await page.locator('.trace').focus()
+        for (let j = 0; j < 19; j++) await page.keyboard.press('Enter')
+      }
+      if (i === 1)
+        for (const book of ['Seed', 'Rain', 'Sun', 'Leaf', 'Bloom'])
+          await click(book)
+      if (i === 2) {
+        await click('Untimed waltz')
+        for (const lane of 'ASDSADDSASDA') await click(lane)
+      }
+      if (i === 3)
+        for (const clue of [
+          'Inspect Window',
+          'Inspect Desk',
+          'Inspect Lantern',
+          'Jay · blue · feathered · smooth',
+        ])
+          await click(clue)
+      if (i === 4 || i === 5)
+        for (const k of i === 4 ? 'DDRDURURURRDDLDDRD' : 'RDDRDLDDRRD')
+          await page.keyboard.press(
+            'Arrow' + { U: 'Up', D: 'Down', L: 'Left', R: 'Right' }[k],
+          )
+      if (i === 6) {
+        await click('Play refrain')
+        for (const key of ['Low', 'High', 'Middle', 'Low', 'Middle', 'High'])
+          await click(key)
+      }
+      if (i === 7)
+        for (const stamp of [
+          'Mill',
+          'Library',
+          'Grove',
+          'Tower',
+          'Kennels',
+          'Bells',
+          'Music box',
+        ])
+          await click(stamp)
+      await page.getByText('Question ' + i).waitFor()
+      if (i === 0) {
+        await page.reload()
+        await click('Continue the story')
+        await page.evaluate(() => document.fonts.ready)
+        await click('Open envelope')
+        await page.locator('input[type=password]').fill('fixture')
+        await click('Unlock sketchbook')
+        await page.locator('input[name=guess]').fill('wrong')
+        await click('Check answer')
+        await page.getByRole('alert').waitFor()
+      }
+      await page.locator('input[name=guess]').fill('yes')
+      await click('Check answer')
+      await click('Break seal')
+      await page.getByText('Test message ' + i).waitFor()
+      await click(i === 7 ? 'Follow Pip' : 'Keep the clue')
+      console.log(width, name)
+    }
     for (let i = 1; i <= 3; i++) await click('Paw print ' + i)
     await click('Read letters · 8/8')
     await page.locator('.shelf button').first().click()
     await click('Break seal')
-    await page.getByText('Test message').waitFor()
+    await page.getByText('Test message 0').waitFor()
     await click('Follow Pip')
     await click('Turn the last page')
     await click('Light the candles')

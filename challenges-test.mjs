@@ -24,6 +24,7 @@ try {
     const tiles = page.locator('.tiles button')
     await page.goto(server.resolvedUrls.local[0])
     await click('Open the sketchbook')
+    await page.locator('.roam header button').nth(1).click()
     for (let id = 0; id < 25; id++) {
       const mode = id % 5
       if (mode !== 1)

@@ -24,7 +24,9 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 export function Trace({ win }) {
   const [n, set] = useState(0),
     held = useRef(false),
-    [hint, msg] = useState('Start at the gold dot. Hold and trace the wing.')
+    [hint, msg] = useState(
+      'Follow the gold dots. Trace, tap or focus the wing and press Enter for each dot.',
+    )
   function trace(e) {
     const box = e.currentTarget.getBoundingClientRect(),
       p = [
@@ -65,6 +67,15 @@ export function Trace({ win }) {
       <p>{hint}</p>
       <svg
         className="trace"
+        tabIndex={0}
+        aria-label="Trace the golden dots with Enter"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.repeat && n < path.length) {
+            e.preventDefault()
+            set(n + 1)
+            if (n === path.length - 1) win()
+          }
+        }}
         viewBox="0 0 320 220"
         onPointerDown={trace}
         onPointerMove={trace}
@@ -349,7 +360,10 @@ function Grid({ win, pair }) {
       const d = { ArrowUp: -6, ArrowDown: 6, ArrowLeft: -1, ArrowRight: 1 }[
         e.key
       ]
-      if (d) move(d)
+      if (d) {
+        e.preventDefault()
+        move(d)
+      }
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)

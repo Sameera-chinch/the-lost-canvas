@@ -1,0 +1,251 @@
+.letter-game .shelf,
+.letter-game .lanes,
+.letter-game .dirs {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 14px 0;
+}
+.letter-game .shelf button {
+  writing-mode: vertical-rl;
+  letter-spacing: 3px;
+  height: 135px;
+  flex: 1;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 4px #0004,
+    inset 0 0 0 5px #ffdb8988;
+}
+.letter-game .track {
+  height: min(29vh, 220px);
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(transparent 79%, #ffd765 79%, #ffd765 81%, transparent 81%),
+    linear-gradient(90deg, #0002 33%, #ffe89815 33%, #ffe89815 66%, #0002 66%);
+  border-radius: 12px;
+}
+.letter-game .track i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #ffdc67;
+  box-shadow: 0 0 15px gold;
+}
+.letter-game .lanes button,
+.letter-game .dirs button {
+  flex: 1;
+  background: #ffe79b1c;
+  border-radius: 9px;
+  font-size: 20px;
+}
+.letter-game .grid {
+  width: min(34vh, 280px);
+  display: grid;
+  margin: auto;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+}
+.letter-game .grid div {
+  background: #ffe5ad15;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: #ffda84;
+  border-radius: 5px;
+}
+.letter-game .grid .rock {
+  background: #020e11;
+}
+.letter-game .trace,
+.letter-game .track,
+.letter-game .grid {
+  background-color: #123b39;
+  max-width: 100%;
+  border-radius: 12px;
+  touch-action: none;
+}
+.letter-game .track {
+  filter: none;
+  inset: auto;
+}
+.letter-game .trace {
+  width: min(100%, 450px);
+}
+.letter-game .row {
+  display: block;
+  width: 100%;
+  margin: 3px auto;
+  background: #d7bc8744;
+}
+.letter-game .row:disabled {
+  color: #835228;
+}
+.letter-game .shelf button {
+  color: white;
+  min-width: 0;
+  padding: 6px;
+  display: flex;
+}
+.letter-game .shelf button:disabled {
+  opacity: 0.5;
+  transform: translateY(-8px);
+}
+.letter-game .dirs button,
+.letter-game .lanes button {
+  background: #75441922;
+}
+dialog[aria-label='Roam'] {
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  padding: 0;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: none;
+}
+.roam {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  background: #f9edcf;
+  color: #213d35;
+}
+.roam header {
+  display: flex;
+  justify-content: center;
+  padding: 8px 50px 8px 0;
+  position: static;
+  flex-wrap: wrap;
+}
+.roam button {
+  padding: 8px 13px;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.roam footer {
+  padding: 12px 8px 14px;
+  box-shadow: 0 -4px 18px #331b1633;
+  position: relative;
+}
+.roam footer p {
+  font: 600 clamp(19px, 2vw, 25px)/1.1 var(--display);
+  margin: 4px auto 8px;
+  max-width: 800px;
+  text-wrap: balance;
+}
+.roam footer div {
+  font-size: 12px;
+  margin: 4px;
+}
+.vista {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: #123d38;
+  cursor: crosshair;
+  min-height: 0;
+  isolation: isolate;
+}
+.vista:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 70px #082f3255;
+  pointer-events: none;
+}
+.countryside {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.countryside canvas {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.countryside span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #173a32;
+  color: #fff4ce;
+  border: 2px solid #f4d486;
+  border-radius: 5px;
+  padding: 4px 13px;
+  font: 600 23px var(--display);
+  white-space: nowrap;
+}
+.travellers {
+  position: absolute;
+  left: 0;
+  top: 0;
+  filter: drop-shadow(0 2px 2px #44301588);
+}
+.travellers svg {
+  position: absolute;
+  left: -54px;
+  top: -77px;
+}
+.moving svg {
+  animation: walking 0.21s infinite alternate;
+}
+@keyframes walking {
+  to {
+    translate: 0 -7px;
+    rotate: 3deg;
+  }
+}
+.gazette {
+  max-height: 25dvh;
+  overflow: auto;
+  padding: 6px;
+  background: #163c35;
+  color: #fbe9c3;
+}
+.gazette button {
+  border: 1px solid #edcf9044;
+  margin: 2px;
+}
+.overview span {
+  font-size: 36px;
+}
+@media (max-width: 600px) {
+  .roam button {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  .overview span {
+    display: none;
+  }
+  .gazette {
+    max-height: 31dvh;
+  }
+}
+@media (max-height: 520px) {
+  .roam header,
+  .roam footer {
+    padding-block: 0;
+  }
+  .roam footer p {
+    font-size: 16px;
+  }
+  .roam footer div {
+    display: none;
+  }
+}
+.roam footer button.district {
+  display: flex;
+  margin: auto;
+  min-height: 34px;
+}
+.roam footer button {
+  font-family: Arial, sans-serif;
+}
+.roam footer {
+  min-height: 142px;
+}

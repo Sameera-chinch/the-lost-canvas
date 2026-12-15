@@ -1,11 +1,13 @@
 # The Lost Canvas · Living sketchbook
 
-Use Node 24. Run `npm ci`, `npm run dev`, then open the Vite root. Run `npm run check` for type, save and API checks. Run `npm run build` before browser tests. Use `npm run test:book` for the story, `npm run test:challenges` for all 75 difficulty combinations and `npm run test:recovery` for keyboard play without storage or WebGL. The browser checks use Chrome by default. Set `CHROMIUM=/usr/bin/chromium` for Linux Chromium.
+Use Node 24. Run `npm ci`, `npm run dev`, then open the Vite root. Run `npm run check` for type, save and API checks. Run `npm run build` before browser tests. Use `npm run test:book` for the story, `node roam-test.mjs` for touch exploration and out-of-order locks, `npm run test:challenges` for all 75 difficulty combinations and `npm run test:recovery` for keyboard play without storage or WebGL. The browser checks use Chrome by default. Set `CHROMIUM=/usr/bin/chromium` for Linux Chromium.
 
 ## Editing the web story
 
 - `story.ts` contains the five worlds, 25 game titles, instructions, difficulty targets, rewards, wardrobe and main copy. The first five challenges are in `Challenge.tsx`. The remaining twenty are in `games/`. Each chapter loads its additional rules on demand. Edit panel text in `Book.tsx`, the lock in `lock.jsx` and finale in `Ending.tsx`.
-- Two distinct wins recover a page. Open Worlds after completing the fifth page to unlock the letters. The five-tap butterfly is a shortcut. The web game stores progress under `lost-canvas-arcade-v1` and retains a backup when upgrading. Returning to the title clears the authenticated response.
+- Start at camp. Tap the ground or use the arrow keys to walk. Atlas lets you choose a destination and follow the roads. Use Hint for a bearing. Investigate at the place described by the current clue. The five original game areas are available from their landmarks or Worlds. Two distinct wins restore a page.
+- Edit the roads, landmarks and clues in `country.ts`. Movement and proximity live in `Roam.tsx`. The six adventure puzzles in `puzzles.jsx` lead into two new puzzles in `Ending.tsx`. Finish the puzzle, authenticate when prompted, answer any configured question, open the seal and keep the next clue. Revisit a landmark to replay its puzzle. The five-tap butterfly authenticates without awarding letters.
+- The web game stores progress under `lost-canvas-arcade-v1` and retains a backup when upgrading. Returning to the title clears the authenticated response.
 - Vercel serves `dist/index.html` and `POST /api/sketchbook`. Update the absolute card URL in index.html if the hostname changes. The new cover, map and ending use the WebP illustrations in `public/`. `Painting.tsx` defines the garment shapes, `score.ts` plays the original music and `Folio.tsx` renders the final book. The original detective campaign is at `/legacy.html` and under Help → Detective Journal. Its standalone copy is `dist/Play.html`. The new experience needs HTTP and the server function.
 
 ## Vercel deployment

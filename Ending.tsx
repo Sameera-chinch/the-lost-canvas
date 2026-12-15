@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { copy } from './story'
-import { Candles } from './birthday'
+import { Roam } from './Roam'
+import { sites } from './country'
+import { Puzzle } from './puzzles'
+import './journey.css'
+import { Candles, Stop } from './birthday'
 
 type Letter = {
   from?: string
@@ -12,9 +16,17 @@ type Letter = {
   question?: string
   answer?: string
 }
-function LetterPage({ item, calm }: { item: Letter; calm: boolean }) {
+function LetterPage({
+  item,
+  calm,
+  children,
+}: {
+  children?: React.ReactNode
+  item: Letter
+  calm: boolean
+}) {
   const [opened, breakSeal] = useState(false),
-    [answered, solve] = useState(!item.question),
+    [answered, solve] = useState(!item.question || !item.answer),
     [wrong, warn] = useState(false)
   const [length, write] = useState(0)
   const start = useRef(0),
@@ -65,23 +77,26 @@ function LetterPage({ item, calm }: { item: Letter; calm: boolean }) {
       </div>
     )
   return (
-    <article className="letter">
-      <button onClick={() => write(text.length)} aria-label={text}>
-        {calm ? text : text.slice(0, length)}
-      </button>
-      {item.photo && <img alt="A memory from your friend" src={item.photo} />}
-      {item.doodle && <p>{item.doodle}</p>}
-      {item.voice && item.transcript && (
-        <>
-          <audio controls src={item.voice} />
-          <details>
-            <summary>Transcript</summary>
-            {item.transcript}
-          </details>
-        </>
-      )}
-      <p>— {item.from || 'Your friend'}</p>
-    </article>
+    <>
+      <article className="letter">
+        <button onClick={() => write(text.length)} aria-label={text}>
+          {calm ? text : text.slice(0, length)}
+        </button>
+        {item.photo && <img alt="A memory from your friend" src={item.photo} />}
+        {item.doodle && <p>{item.doodle}</p>}
+        {item.voice && item.transcript && (
+          <>
+            <audio controls src={item.voice} />
+            <details>
+              <summary>Transcript</summary>
+              {item.transcript}
+            </details>
+          </>
+        )}
+        <p>— {item.from || 'Your friend'}</p>
+      </article>
+      {(calm || length >= text.length) && children}
+    </>
   )
 }
 function Wish({ finish }: any) {
@@ -178,7 +193,9 @@ export default function Ending({
   panel,
   open,
   gift,
-  restored,
+  site,
+  visit,
+  start,
   save,
   patch,
   note,
@@ -187,8 +204,25 @@ export default function Ending({
 }: any) {
   const [index, select] = useState(-1),
     [error, warn] = useState(false)
-  // The authenticated shortcut also allows returning readers on a new device.
-  const total = (gift ? 5 : restored) + save.trail
+  const total = save.readLetters
+  const timers = useRef<number[]>([])
+  const stopTune = () => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+  }
+  const [slow, practice] = useState(false)
+  const item = (i: number) => {
+    const memory = gift?.memories?.[i],
+      letter = gift?.letters?.[i]
+    return {
+      ...memory,
+      ...letter,
+      text:
+        typeof letter === 'string'
+          ? letter
+          : letter?.text || letter?.letter || memory?.letter || memory?.text,
+    }
+  }
   useEffect(() => {
     if (gift) {
       const image = new Image()
@@ -198,11 +232,94 @@ export default function Ending({
   const portrait = (
     <div className="portrait">
       <Painting ending style={save.style} />
-      {gift.portrait && (
+      {gift?.portrait && (
         <img className="cameo" src={gift.portrait} alt={gift.name} />
       )}
     </div>
   )
+  const back = <button onClick={() => open('Roam')}>Open world</button>
+  if (panel === 'Roam')
+    return <Roam {...{ save, patch, open, visit, start, calm, gift }} />
+  if (panel === 'Stop') {
+    const memories = Array.from({ length: Math.min(total, 3) }, (_, i) => ({
+      ...item(i),
+      letter: item(i).text,
+      text: gift?.memories?.[i]?.text || item(i).text,
+    }))
+    return (
+      <>
+        {site < 12 && (!gift || !total) ? (
+          <p>Return with your first opened letter to see your keepsakes.</p>
+        ) : (
+          <Stop
+            stage={site - 10}
+            memories={memories}
+            tone={note}
+            finish={() => open('Roam')}
+            stopTune={stopTune}
+            playTune={(notes: number[]) => {
+              stopTune()
+              timers.current = notes.map((n, i) =>
+                window.setTimeout(() => note(n), i * 310),
+              )
+            }}
+          />
+        )}
+        {back}
+      </>
+    )
+  }
+  if (panel === 'Puzzle' && site <= total && site < 8) {
+    const win = () => {
+      note(880)
+      if (site < total) return open('Roam')
+      patch({ solved: site })
+      open(gift ? 'Envelope' : 'Lock')
+    }
+    return (
+      <div className="letter-game">
+        <small>
+          {sites[site].name} ·{' '}
+          {site < total ? 'Replay' : 'Letter 0' + (site + 1)}
+        </small>
+        <h2>{sites[site].task}</h2>
+        {site < 6 && !slow ? (
+          <Puzzle index={site} win={win} tone={note} />
+        ) : (
+          <Sequence index={site} win={win} note={note} />
+        )}
+        {site === 2 && (
+          <button onClick={() => practice(!slow)}>
+            {slow ? 'Timed waltz' : 'Untimed waltz'}
+          </button>
+        )}
+        {back}
+      </div>
+    )
+  }
+  if (panel === 'Envelope' && gift && save.solved === total && total < 8)
+    return (
+      <>
+        <small>{sites[total].name}</small>
+        <h2>Letter {total + 1}</h2>
+        <LetterPage item={item(total)} calm={calm}>
+          <p>
+            {total === 7
+              ? 'Eight voices, one last wish. Pip is waiting in the garden.'
+              : sites[total + 1].clue}
+          </p>
+          <button
+            className="gold"
+            onClick={() => {
+              patch({ readLetters: total + 1, solved: -1 })
+              open(total === 7 ? 'Trail' : 'Roam')
+            }}
+          >
+            {total === 7 ? 'Follow Pip' : 'Keep the clue'}
+          </button>
+        </LetterPage>
+      </>
+    )
   if (panel === 'Letters')
     return (
       <>
@@ -211,59 +328,68 @@ export default function Ending({
         {index < 0 ? (
           <>
             <div className="shelf">
-              {Array.from({ length: 8 }, (_, i) => (
+              {sites.slice(0, 8).map((p, i) => (
                 <button
                   key={i}
-                  disabled={i >= total || !gift}
-                  onClick={() => select(i)}
+                  disabled={i >= total && i !== save.solved}
+                  onClick={() =>
+                    !gift
+                      ? open('Lock')
+                      : i === total
+                        ? open('Envelope')
+                        : select(i)
+                  }
                 >
-                  <span>✉</span>
+                  <span>{i < total ? '✉' : '◇'}</span>
                   <small>
-                    {gift?.letters?.[i]?.from || 'Letter ' + (i + 1)}
+                    {i < total ? item(i).from || p.name : 'Letter ' + (i + 1)}
                   </small>
                 </button>
               ))}
             </div>
-            <p>{total} / 8 pages found</p>
-            {!gift && (
-              <p>
-                Restore five worlds and unlock the last page to read your
-                letters.
-              </p>
-            )}
+            <p>{total} / 8 letters read</p>
+            {total < 8 && <p>{sites[total].clue}</p>}
           </>
         ) : (
           <>
-            <LetterPage item={gift?.letters?.[index] || {}} calm={calm} />
+            <LetterPage
+              item={{ ...item(index), question: undefined }}
+              calm={calm}
+            />
             <button onClick={() => select(-1)}>All letters</button>
           </>
         )}
-        <button
-          className="gold"
-          onClick={() => open(gift ? 'Trail' : 'Worlds')}
-        >
-          {gift ? 'Follow Pip' : 'Worlds'}
-        </button>
+        {back}
+        {total === 8 && (
+          <button onClick={() => open(gift ? 'Trail' : 'Lock')}>
+            Follow Pip
+          </button>
+        )}
       </>
     )
-  if (panel === 'Trail')
+  if (panel === 'Trail' || !gift || total < 8)
     return (
       <>
         <small>✦ Eight friends, eight secrets ✦</small>
         <h2>The Friendship Garden</h2>
         <p>
-          {save.trail === 3
-            ? 'Eight letters, all in your hands.'
-            : (gift.nickname || gift.name) +
-              ', follow Pip’s golden paw prints to collect the last three letters.'}
+          {total === 8
+            ? 'Eight letters, all in your hands. Follow the golden paws to the cake.'
+            : sites[total].clue}
         </p>
-        <Garden {...{ save, patch, note, calm }} />
+        {total === 8 ? (
+          <Garden {...{ save, patch, note, calm }} />
+        ) : (
+          <button className="gold" onClick={() => open('Roam')}>
+            Open world
+          </button>
+        )}
         <p>
           <button onClick={() => open('Letters')}>
             Read letters · {total}/8
           </button>
         </p>
-        {save.trail >= 3 && (
+        {total === 8 && save.trail >= 3 && (
           <button className="gold" onClick={() => open('Book')}>
             Turn the last page
           </button>
@@ -333,6 +459,88 @@ export default function Ending({
         <button onClick={() => open('Worlds')}>Replay the games</button>
         <button onClick={home}>Return to the title</button>
       </div>
+    </>
+  )
+}
+
+function Sequence({ index, win, note }: any) {
+  const [step, set] = useState(0),
+    [wrong, warn] = useState(false)
+  const stamps = index === 7
+  const keys = stamps
+    ? ['Mill', 'Library', 'Grove', 'Tower', 'Kennels', 'Bells', 'Music box']
+    : index === 2
+      ? ['A', 'S', 'D']
+      : ['Low', 'Middle', 'High']
+  const order = stamps
+    ? [0, 1, 2, 3, 4, 5, 6]
+    : index === 2
+      ? [0, 1, 2, 1, 0, 2, 2, 1, 0, 1, 2, 0]
+      : [0, 2, 1, 0, 1, 2]
+  const [playing, play] = useState(-1)
+  useEffect(() => {
+    if (playing < 0) return
+    note([392, 494, 587][order[playing]])
+    const timer = setTimeout(
+      () => play(playing === order.length - 1 ? -1 : playing + 1),
+      580,
+    )
+    return () => clearTimeout(timer)
+  }, [playing])
+  return (
+    <>
+      <p>
+        {stamps
+          ? 'Put the seven stamps in the order you found the letters.'
+          : index === 2
+            ? 'Play the waltz at your own pace.'
+            : 'Listen to the music box and repeat the six notes. Watch the keys for a silent clue.'}
+      </p>
+      {index === 6 && (
+        <button
+          className="gold"
+          disabled={playing >= 0}
+          onClick={() => {
+            set(0)
+            warn(false)
+            play(0)
+          }}
+        >
+          Play refrain
+        </button>
+      )}
+      {index === 2 && <p>{order.map((k) => keys[k]).join(' · ')}</p>}
+      <div>
+        {(stamps ? [3, 5, 1, 6, 0, 2, 4] : [0, 1, 2]).map((k) => (
+          <button
+            className={order[playing] === k ? 'gold' : ''}
+            disabled={playing >= 0 || (stamps && k < step)}
+            key={k}
+            onClick={() => {
+              note([392, 494, 587][k % 3])
+              warn(k !== order[step])
+              if (k !== order[step]) set(0)
+              else if (step === order.length - 1) win()
+              else set(step + 1)
+            }}
+          >
+            {keys[k]}
+          </button>
+        ))}
+      </div>
+      <p role="status">
+        {playing >= 0
+          ? keys[order[playing]]
+          : wrong
+            ? 'Start again from the first mark.'
+            : step + ' / ' + order.length}
+      </p>
+      {stamps && (
+        <details>
+          <summary>Check your travel journal</summary>
+          {keys.join(' → ')}
+        </details>
+      )}
     </>
   )
 }

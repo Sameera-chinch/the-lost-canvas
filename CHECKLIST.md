@@ -4,7 +4,7 @@ Checked items describe what ships in this checkout. Open items identify differen
 
 ## Story and privacy
 
-- [x] First-visit drawing and gold reveal, immediate skip, title, five pages, letter trail, lock, candles and keepsake. Returning readers can resume their first unfinished page.
+- [x] First-visit drawing and gold reveal, immediate skip, title, five pages, letter trail, lock, candles and keepsake. Returning readers can resume the trail at their saved location.
 - [x] Five worlds, 25 challenges, Easy, Medium, Hard, paint rewards, replay, retry and help on failure-based games. Two distinct wins restore each page. Completing a whole set earns a sticker.
 - [x] Original detective game, puzzles, wardrobe, music corner, album, birthday edition and offline build retained. The checkout had no older arcade. The 25 challenges were created for this version.
 - [x] Save to lost-canvas-arcade-v1. Back up legacy data, keep unknown fields, migrate numeric colour and unlock values, preserve other game saves and warn when storage is blocked.
@@ -25,7 +25,7 @@ Checked items describe what ships in this checkout. Open items identify differen
 
 - [x] Damped shoulder camera, establishing view, automatic pullback, projected play prompt, floating joystick, swipe look, contextual game choice, keyboard movement and first-play controls including J. The original campaign retains its climbable terrain. R performs a leap in the new walks.
 - [x] Numbered page games, configuration-driven goals and rewards, clear difficulty choice, visual cues for music, paint splashes, achievement collection and an illustrated fallback.
-- [x] Five sealed world letters, three trail letters, an animated 3D Pip guide, paw-print path, rereading shelf, optional questions, photos, voice with transcript and handwritten asides. The trail follows marked stops within the painting.
+- [x] Eight sequential landmark puzzles and seals, an animated 3D Pip guide, paw-print path, rereading shelf, optional questions, photos, voice with transcript and handwritten asides. The trail follows marked stops within the painting.
 - [x] Illustrated pages gather into a floating book, the cover closes and reveals the recipient’s name, and a lantern scene opens with the final dedication. Five flashes, hold-to-wish, celebration, replay, return, reread and a dated 2400 × 2160 PNG using wardrobe colours.
 - [ ] Letter text and media need final layout review with the recipient’s actual content. The reader in the illustration is symbolic. An optional portrait is a separate inset.
 
@@ -41,7 +41,7 @@ Checked items describe what ships in this checkout. Open items identify differen
 ## Test evidence
 
 - `npm run check` validates types, migration, duplicate wins, access denial, valid credentials and throttling.
-- `npm run test:book` covers the lock at 1280 × 720, 390 × 844 and 844 × 390. It completes the story with a sample response at 375 × 812 and 1440 × 900, including letter reading, candles, wish, poster download and absence of sample content in the save.
+- `npm run test:book` covers the lock at 1280 × 720, 390 × 844 and 844 × 390. It completes the story with a sample response at 375 × 812 and 1440 × 900, including eight questions, a reload, rereading, candles, wish, poster download and absence of sample content in the save.
 - `npm run test:recovery` uses a keyboard at 375 px with storage and WebGL unavailable. It verifies the wardrobe, exploration menu and reading a letter behind a question.
 - Separate visual runs checked the opening, cover, map, game pages, 3D walk, garden, and animated book at phone and desktop sizes. The full legacy campaigns were not replayed.
 - `npm run test:challenges` completed all 25 games on Easy, Medium and Hard at 375 px. Each run checked the target and reward on the menu, the award after winning and the five collected stickers. All 75 combinations passed.
