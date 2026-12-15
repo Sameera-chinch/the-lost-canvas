@@ -1,6 +1,45 @@
-# The Lost Canvas — Beyond the Sketchbook
+# The Lost Canvas · Living sketchbook
 
-Open **dist/Play.html** for the portfolio game or **private-build/Play.html** for the birthday edition in a current desktop browser with WebGL 2 enabled. Each file contains its own assets. Use Play.html when opening from disk. The accompanying index.html files expect HTTP.
+Use Node 24. Run `npm ci`, `npm run dev`, then open the Vite root. Run `npm run check` for type, save and API checks. Run `npm run build` before browser tests. Use `npm run test:book` for the story, `npm run test:challenges` for all 75 difficulty combinations and `npm run test:recovery` for keyboard play without storage or WebGL. The browser checks use Chrome by default. Set `CHROMIUM=/usr/bin/chromium` for Linux Chromium.
+
+## Editing the web story
+
+- `story.ts` contains the five worlds, 25 game titles, instructions, difficulty targets, rewards, wardrobe and main copy. The first five challenges are in `Challenge.tsx`. The remaining twenty are in `games/`. Each chapter loads its additional rules on demand. Edit panel text in `Book.tsx`, the lock in `lock.jsx` and finale in `Ending.tsx`.
+- Two distinct wins recover a page. Open Worlds after completing the fifth page to unlock the letters. The five-tap butterfly is a shortcut. The web game stores progress under `lost-canvas-arcade-v1` and retains a backup when upgrading. Returning to the title clears the authenticated response.
+- Vercel serves `dist/index.html` and `POST /api/sketchbook`. Update the absolute card URL in index.html if the hostname changes. The new cover, map and ending use the WebP illustrations in `public/`. `Painting.tsx` defines the garment shapes, `score.ts` plays the original music and `Folio.tsx` renders the final book. The original detective campaign is at `/legacy.html` and under Help → Detective Journal. Its standalone copy is `dist/Play.html`. The new experience needs HTTP and the server function.
+
+## Private gift settings
+
+Set **SKETCHBOOK_LOCK** as a private server environment variable in Vercel or in the local server process before starting Vite. Never prefix it with VITE_. Use a JSON object with these fields, replacing the placeholders in your private settings. The digest is the lowercase SHA-256 hex digest of the trimmed, case-sensitive UTF-8 password. The API returns 503 if unconfigured.
+
+```json
+{
+  "digest": "<64 hexadecimal characters>",
+  "name": "<recipient>",
+  "nickname": "<optional>",
+  "date": "<optional display date>",
+  "letters": [
+    {
+      "from": "<signature>",
+      "text": "<message>",
+      "photo": "<optional HTTPS image URL>",
+      "voice": "<optional HTTPS audio URL>",
+      "transcript": "<text of the voice note>",
+      "doodle": "<optional handwritten aside>",
+      "question": "<optional riddle>",
+      "answer": "<answer if a question is present>"
+    }
+  ]
+}
+```
+
+Provide eight entries in discovery order and omit unused fields. Use access-controlled media links. Audio needs a transcript. An optional top-level `portrait` image URL appears in the final illustration. External portraits may be omitted from the downloaded poster by the browser. Letter riddles are gameplay after authentication. Anyone with the password receives all letters and answers. The API limits unsuccessful requests per IP per running instance. Configure Vercel firewall limits for distributed enforcement. Never commit a configured file or share the legacy private build.
+
+See [PLAN.md](PLAN.md) for the review and [CHECKLIST.md](CHECKLIST.md) for verification and remaining work.
+
+## Original detective and offline editions
+
+Open **dist/Play.html** for the portfolio game or **private-build/Play.html** for the birthday edition in a current desktop browser with WebGL 2 enabled. Each file contains its own assets. Use Play.html when opening from disk. Serve the web entry over HTTP. The legacy birthday build also has a legacy.html entry for HTTP.
 
 The title screen uses the supplied painting. Select Wardrobe to change Mira and Pip's colors. Drag to rotate the preview. Begin investigation opens The Stolen Colours. Inspect the palette as Mira, interview Fern, then switch to Pip. Follow all three turquoise tracks, pass through the sliding wall and retrieve the brass seal. Switch back to Mira to decode the mixture and connect the evidence. The arrow points to the current objective. The number shows distance in game meters.
 

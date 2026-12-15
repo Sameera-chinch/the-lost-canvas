@@ -416,7 +416,7 @@ function App({ gift, switchBook }) {
             ) : (
               <Crest />
             )}
-            <h1>
+            <h1 aria-label="The Lost Canvas">
               The Lost
               <br />
               <span>Canvas</span>
@@ -449,12 +449,6 @@ function App({ gift, switchBook }) {
                 Wardrobe
               </button>
             </div>
-            {location.protocol.startsWith('http') && !recipient && (
-              <p className="gateway-hint">
-                {matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'} the glowing butterfly{' '}
-                <strong>5 times</strong> to open the birthday gateway.
-              </p>
-            )}
           </section>
         </div>
       )}

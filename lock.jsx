@@ -29,10 +29,19 @@ export function LockedBook({ unlock }) {
   const [clue, reveal] = useState(0)
   const [shown, show] = useState(0)
   const misses = useRef(0)
+  const [until, cool] = useState(0)
+  useEffect(() => {
+    if (!until) return
+    const id = setTimeout(() => {
+      cool(0)
+      message('')
+    }, until * 1000)
+    return () => clearTimeout(id)
+  }, [until])
   const hints = [
-    'A butterfly landed on each letter. Seven butterflies in all.',
-    'Pip left an S at the start and an A at the end.',
-    'A pressed flower covered two letters. S A M _ _ R A. The missing vowels are twins.',
+    'Think of the person who sent you this book.',
+    'Pip is looking for a first name.',
+    'Try the spelling your friend uses, including capitals.',
   ]
   const replies = [
     'Pip tried that one too. The book sneezed!',
@@ -46,11 +55,16 @@ export function LockedBook({ unlock }) {
   useEffect(() => () => controller.current?.abort(), [])
   async function submit(e) {
     e.preventDefault()
-    if (busy) return
+    if (busy || until) return
     const password = field.current.value.trim()
     if (!password) return
     const request = new AbortController()
     controller.current = request
+    let timedOut = false
+    const timer = setTimeout(() => {
+      timedOut = true
+      request.abort()
+    }, 12000)
     setBusy(true)
     message('')
     try {
@@ -61,10 +75,26 @@ export function LockedBook({ unlock }) {
         body: JSON.stringify({ password }),
         signal: request.signal,
       })
+      if (
+        response.status === 429 ||
+        (response.status === 401 && misses.current % 3 === 2)
+      ) {
+        misses.current++
+        const wait = Number(response.headers.get('Retry-After')) || 10
+        cool(wait)
+        message('Pip needs a breather. Try again in ' + wait + ' seconds.')
+        return
+      }
       if (response.status === 401) {
         field.current.value = ''
         field.current.focus()
         message(replies[misses.current++ % replies.length] + ' Try again.')
+        return
+      }
+      if (response.status === 503) {
+        message(
+          'The last page hasn’t been sealed yet. Your progress is safe in this tab.',
+        )
         return
       }
       if (!response.ok) throw Error()
@@ -72,12 +102,13 @@ export function LockedBook({ unlock }) {
       if (!data.name) throw Error()
       if (!request.signal.aborted) unlock(data)
     } catch {
-      if (!request.signal.aborted)
+      if (timedOut || !request.signal.aborted)
         message(
           'The sketchbook is out of reach. Check your connection and try again.',
         )
     } finally {
-      if (!request.signal.aborted) setBusy(false)
+      clearTimeout(timer)
+      if (timedOut || !request.signal.aborted) setBusy(false)
     }
   }
   return (
@@ -96,14 +127,14 @@ export function LockedBook({ unlock }) {
         <circle cx="60" cy="54" r="4" fill="#573111" stroke="none" />
         <path d="M60 54V62" stroke="#573111" strokeWidth="3" />
       </svg>
-      <h2>The hidden sketchbook</h2>
+      <h2>The last page</h2>
       <p>
-        <label htmlFor="friend-answer">Who's your bestfriend?</label>
+        <label htmlFor="friend-answer">Who's your best friend?</label>
       </p>
       <input
         ref={field}
         id="friend-answer"
-        type="text"
+        type="password"
         placeholder="Enter their name"
         spellCheck={false}
         autoCorrect="off"
@@ -135,7 +166,7 @@ export function LockedBook({ unlock }) {
       <p className="whisper" aria-live="polite">
         {clue ? hints[shown - 1] : 'Need a clue? Follow the butterfly.'}
       </p>
-      <button className="gold" disabled={busy}>
+      <button className="gold" disabled={busy || !!until}>
         {busy ? 'Opening…' : 'Unlock sketchbook'}
       </button>
     </form>

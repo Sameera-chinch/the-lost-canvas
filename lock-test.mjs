@@ -6,7 +6,9 @@ import handler from './api/sketchbook.js'
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 5279 } })
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...(process.env.CHROMIUM
+    ? { executablePath: process.env.CHROMIUM }
+    : { channel: 'chrome' }),
   args: ['--enable-unsafe-swiftshader'],
 })
 const password = 'only-for-local-testing'
@@ -50,18 +52,12 @@ try {
       )
     })
     await page.goto(server.resolvedUrls.local[0])
-    const hint = page.locator('.gateway-hint')
-    assert.equal(
-      await hint.innerText(),
-      (width < 1000 ? 'Tap' : 'Click') +
-        ' the glowing butterfly 5 times to open the birthday gateway.',
-    )
-    const box = await hint.boundingBox()
-    assert.ok(box.y > 0 && box.y + box.height <= height)
+    await page.getByText('Skip intro →').click()
+    assert.equal(await page.locator('.gateway-hint').count(), 0)
     for (let i = 0; i < 4; i++) await page.locator('.butterfly').click()
     assert.equal(await page.locator('form').count(), 0)
     await page.locator('.butterfly').click()
-    const field = page.getByLabel("Who's your bestfriend?", { exact: true })
+    const field = page.getByLabel("Who's your best friend?", { exact: true })
     for (const clue of ['Butterfly', 'Paw print', 'Sketchbook'])
       await page.getByLabel(clue + ' clue', { exact: true }).click()
     await field.fill('incorrect')
@@ -69,14 +65,8 @@ try {
     await page.getByText(/Try again/).waitFor()
     await field.fill(password)
     await field.press('Enter')
-    await page.getByText(/Password cracked/).waitFor()
-    await page.getByText('Follow the butterflies').click()
-    await page.waitForSelector('.quest')
-    {
-      await page.keyboard.press('Escape')
-      await page.getByText('Return to title').click()
-    }
-    await page.click('.relock')
+    await page.getByText('The Friendship Garden').waitFor()
+    await page.keyboard.press('Escape')
     await page.getByText('Beyond the Sketchbook').waitFor()
     console.log(width, 'passed')
     await page.close()

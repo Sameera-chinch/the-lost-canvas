@@ -90,7 +90,7 @@ function Jukebox({ finish, playTune, stopTune }) {
   )
 }
 
-function Candles({ tone, finish }) {
+export function Candles({ tone, finish }) {
   const [sequence] = useState(() =>
     Array.from(
       { length: 5 },
@@ -102,6 +102,13 @@ function Candles({ tone, finish }) {
     [phase, set] = useState('ready')
   useEffect(() => {
     if (phase !== 'listen') return
+    const interrupted = () => {
+      if (document.hidden) {
+        light(-1)
+        set('ready')
+      }
+    }
+    document.addEventListener('visibilitychange', interrupted)
     const events = []
     sequence.forEach((id, i) => {
       events.push(
@@ -116,7 +123,10 @@ function Candles({ tone, finish }) {
       events.push(setTimeout(() => light(-1), 990 + i * 780))
     })
     events.push(setTimeout(() => set('repeat'), 4400))
-    return () => events.forEach(clearTimeout)
+    return () => {
+      document.removeEventListener('visibilitychange', interrupted)
+      events.forEach(clearTimeout)
+    }
   }, [phase])
   function tap(i) {
     if (phase !== 'repeat') return
@@ -136,7 +146,7 @@ function Candles({ tone, finish }) {
           {
             ready:
               'Watch five flashes, then tap the candles in the same order.',
-            listen: 'Watch closely…',
+            listen: flash < 0 ? 'Watch closely…' : 'Candle ' + (flash + 1),
             repeat: 'Your turn! Repeat the five flashes.',
             miss: 'Pip blew out the candles! Watch the pattern and try again.',
             won: 'Five wishes lit. The flowers are parting…',

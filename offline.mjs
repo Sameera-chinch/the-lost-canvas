@@ -2,7 +2,7 @@ import { recipient } from './recipient.js'
 import fs from 'node:fs'
 const dir = process.argv[2]
 const read = (name) => fs.readFileSync(dir + '/' + name, 'utf8')
-const html = read('index.html')
+const html = read('legacy.html')
 const css = read(html.match(/href="(\.\/assets\/.*?css)"/)[1]).replace(
   /url\(\.\/(cover-[^)]+)\)/g,
   (_, file) =>

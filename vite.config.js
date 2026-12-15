@@ -7,11 +7,12 @@ import handler from './api/sketchbook.js'
 
 function localBook(server) {
   const filename = 'private/Sketchbook-password.txt'
-  if (!recipient || !fs.existsSync(filename)) return
-  const digest = createHash('sha256')
-    .update(fs.readFileSync(filename, 'utf8').trim())
-    .digest('hex')
-  process.env.SKETCHBOOK_LOCK = JSON.stringify({ digest, name: recipient })
+  if (!process.env.SKETCHBOOK_LOCK && recipient && fs.existsSync(filename)) {
+    const digest = createHash('sha256')
+      .update(fs.readFileSync(filename, 'utf8').trim())
+      .digest('hex')
+    process.env.SKETCHBOOK_LOCK = JSON.stringify({ digest, name: recipient })
+  }
   server.middlewares.use('/api/sketchbook', async (req, res) => {
     if (
       !/^127\.0\.0\.1(:\d+)?$/.test(req.headers.host) ||
@@ -63,12 +64,23 @@ export default defineConfig(({ mode }) => {
         )
       : []
   return {
+    build:
+      birthday || mode === 'standalone'
+        ? { rollupOptions: { input: 'legacy.html' } }
+        : {},
     plugins: [
       react(),
       {
         name: 'local-sketchbook',
         apply: 'serve',
-        configureServer: localBook,
+        configureServer(server) {
+          localBook(server)
+          if (birthday)
+            server.middlewares.use((req, res, next) => {
+              if (req.url === '/') req.url = '/legacy.html'
+              next()
+            })
+        },
         configurePreviewServer: localBook,
       },
     ],

@@ -16,7 +16,7 @@ page.on('pageerror', (e) => {
 const pic = (n) => page.screenshot({ path: 'test-' + n + '.jpg' })
 page.setDefaultTimeout(18000)
 try {
-  await page.goto(server.resolvedUrls.local[0])
+  await page.goto(new URL('legacy.html',server.resolvedUrls.local[0]).href)
   for (let i = 0; i < 5; i++) await page.click('.butterfly')
   await page.fill(
     '#friend-answer',
