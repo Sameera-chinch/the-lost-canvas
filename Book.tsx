@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Butterfly, LockedBook } from './lock'
 import { copy, count, key, load, reward, wardrobe, worlds } from './story'
+import { sites } from './country'
 import { input, clear } from './input'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource/inter/latin-400.css'
@@ -390,6 +391,14 @@ function App() {
     open('Game')
   }
   function close() {
+    if (panel === 'Roam') {
+      enter(-1)
+      explore(false)
+      open('')
+      clear()
+      return
+    }
+    if (panel === 'Game' || panel === 'Won') return open('Roam')
     if (['Puzzle', 'Stop', 'Envelope', 'Letters'].includes(panel))
       return open('Roam')
     if (w) explore(true)
@@ -420,12 +429,17 @@ function App() {
       open(gift ? 'Envelope' : 'Lock')
     else open('Puzzle')
   }
-  function start(i: number) {
+  function start(i: number, station?: number) {
     if (panel === 'Roam') patch({ open: Math.max(save.open, i) })
     explore(false)
     enter(i)
     clear()
     approach(-1)
+    if (station !== undefined) {
+      choose(station)
+      open('Game')
+      return
+    }
     if (!save.controls) {
       patch({ controls: true })
       open('Controls')
@@ -494,7 +508,7 @@ function App() {
           className="field"
           style={{ '--chapter': w.ink } as React.CSSProperties}
         >
-          {walking ? (
+          {walking && panel !== 'Roam' ? (
             walk()
           ) : (
             <div className="flat">
@@ -544,7 +558,12 @@ function App() {
       <Trail calm={calm} />
       {save.blocked && <aside>{copy.storage}</aside>}
       {panel && (
-        <Page key={panel} name={panel} calm={calm} close={close}>
+        <Page
+          key={panel}
+          name={panel}
+          calm={calm || panel === 'Roam'}
+          close={close}
+        >
           {panel === 'Controls' && (
             <>
               <small>Mira & Pip</small>
@@ -552,7 +571,8 @@ function App() {
               <p>
                 Follow each clue to a landmark. Tap the landscape or use arrow
                 keys to walk. Atlas shows the whole route. Investigate to earn
-                each letter.
+                each letter. Walk up to the amber lanterns to play. Q switches
+                companions, V waits and G follows.
               </p>
               <p>
                 In the five game areas, win two different games to restore each
@@ -799,10 +819,22 @@ function App() {
                   </button>
                 ))}
               </div>
-              <button className="gold" onClick={close}>
+              <button
+                className="gold"
+                onClick={() => {
+                  if (!canRender() || flat) return close()
+                  patch({
+                    campX: sites[world].x,
+                    campY: sites[world].y,
+                    bearing: 0,
+                  })
+                  resume()
+                }}
+              >
                 Explore
               </button>
               <button onClick={resume}>Open world</button>
+              <button onClick={close}>Practice clearing</button>
               <button onClick={() => open('Worlds')}>Worlds</button>
             </>
           )}

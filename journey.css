@@ -249,3 +249,145 @@ dialog[aria-label='Roam'] {
 .roam footer {
   min-height: 142px;
 }
+.valley {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.valley:active {
+  cursor: grabbing;
+}
+.roam .waymark {
+  position: absolute;
+  translate: -50% -50%;
+  background: #2b3327ed;
+  color: #ffdc81;
+  font-size: 23px;
+  min-width: 44px;
+  border: 2px solid #ffcb5b;
+  box-shadow: 0 0 20px #ffbd40b0;
+}
+.roam .waymark[hidden] {
+  display: none;
+}
+.immersive .vista {
+  position: absolute;
+  inset: 0;
+}
+.immersive header,
+.immersive footer {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  translate: -50% 0;
+  background: #102b28ec;
+  color: #fff3d6;
+  border: 1px solid #ffdc9180;
+  box-shadow: 0 6px 25px #0a231f44;
+  backdrop-filter: blur(12px);
+}
+.immersive header {
+  top: 14px;
+  padding: 0 12px;
+  border-radius: 32px;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+}
+.immersive footer {
+  bottom: 12px;
+  min-height: 0;
+  width: min(94%, 680px);
+  padding: 10px 14px;
+  border-radius: 18px;
+}
+.immersive footer small {
+  color: #ffda90;
+}
+.immersive footer p {
+  margin: 3px auto;
+  font-size: clamp(18px, 1.8vw, 23px);
+}
+.immersive footer div {
+  color: #f1dfbf;
+}
+dialog:has(.immersive) .close {
+  color: white;
+  background: #132e29d9;
+  z-index: 3;
+}
+.thumb,
+.roam .hop {
+  position: absolute;
+  bottom: 28%;
+  display: none;
+  touch-action: none;
+  background: #122e2c7a;
+  border: 1px solid #ffefc285;
+  color: #fff4d9;
+}
+.thumb {
+  left: 18px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  place-items: center;
+}
+.thumb i {
+  width: 38px;
+  height: 38px;
+  background: #fff3c9c9;
+  border-radius: 50%;
+}
+.roam .hop {
+  right: 20px;
+  min-width: 58px;
+  height: 58px;
+}
+@media (pointer: coarse) {
+  .thumb,
+  .roam .hop {
+    display: grid;
+    place-items: center;
+  }
+}
+@media (max-width: 600px) {
+  .immersive header {
+    left: 12px;
+    translate: 0;
+    top: 10px;
+  }
+  .immersive footer {
+    bottom: 8px;
+    padding: 8px;
+  }
+  .thumb,
+  .roam .hop {
+    bottom: 30%;
+  }
+}
+@media (max-height: 540px) {
+  .immersive footer {
+    width: min(60%, 540px);
+    bottom: 4px;
+    padding: 3px;
+  }
+  .immersive footer p {
+    font-size: 15px;
+  }
+  .immersive footer button {
+    min-height: 32px;
+    padding: 5px 10px;
+  }
+}
+.immersive header {
+  width: max-content;
+}
+.immersive .waymark {
+  background: #273229;
+  color: #ffdc81;
+}
+.immersive .waymark:hover:enabled {
+  background: #172520;
+}

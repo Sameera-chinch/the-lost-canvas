@@ -25,7 +25,8 @@ try {
     p.locator('dialog').getByRole('button', { name, exact: true }).tap()
   await p.getByText('Skip intro →').tap()
   await p.getByText('Open the sketchbook').tap()
-  await p.locator('.countryside span').first().tap()
+  await p.locator('canvas.valley').waitFor()
+  await p.getByRole('button', { name: 'Follow the clue' }).tap()
   await click('Investigate')
   for (let i = 0; i < 19; i++)
     await p

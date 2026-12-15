@@ -77,7 +77,7 @@ function road(from: number, to: number, bend = '') {
   )
   return { from, to, path, length, points: [...points, b] }
 }
-const roads = [
+export const roads = [
   road(10, 0, 'Q390 1570'),
   road(0, 1, 'Q570 1310'),
   road(1, 2, 'Q500 830'),
@@ -99,11 +99,16 @@ const roads = [
 ]
 // Free movement stays direct. Long walks between landmarks follow the shortest road.
 export function route(start: Point, goal: Point) {
-  const from = sites.findIndex(
+  let from = sites.findIndex(
     (p) => Math.hypot(p.x - start.x, p.y - start.y) < 125,
   )
   const to = sites.findIndex((p) => p.x === goal.x && p.y === goal.y)
-  if (from < 0 || to < 0 || from === to) return [goal]
+  if (to < 0 || from === to) return [goal]
+  if (from < 0) {
+    const d = sites.map((p) => Math.hypot(p.x - start.x, p.y - start.y))
+    from = d.indexOf(Math.min(...d))
+    if (from === to) return [goal]
+  }
   const distance = sites.map((_, i) => (i === from ? 0 : Infinity))
   const trips: Point[][] = sites.map(() => [])
   const queue = [from]
@@ -340,3 +345,15 @@ export function landscape(canvas: HTMLCanvasElement) {
     c.restore()
   })
 }
+
+// The five games in each district share the same coordinates as their lanterns.
+export const lanterns = sites.slice(0, 5).flatMap(({ x, y }, district) =>
+  Array.from({ length: 5 }, (_, game) => {
+    const angle = (game - 2) * 0.86
+    return {
+      x: x + Math.sin(angle) * 83,
+      y: y + Math.cos(angle) * 83,
+      id: district * 5 + game,
+    }
+  }),
+)
